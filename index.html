@@ -1251,10 +1251,50 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 function beep(){if(!soundOn)return;try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());
  const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.06,c.currentTime);
  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.26)}catch(e){}}
-function show(name){document.body.dataset.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+// ---------- phone/browser back navigation ----------
+// Internal screen stack is the source of truth; one sentinel history entry
+// makes the phone back button fire popstate here instead of leaving the site.
+let navStack=['home'],navGuard=false,chatLive=false;
+function navPath(name){return (name==='home'||name==='rules'||name==='searching'||name==='chat')?'/':'/'+name}
+function navSyncUrl(name){try{history.replaceState({ws:1,screen:name},'',navPath(name))}catch(e){}}
+function navArm(){try{history.pushState({ws:1,screen:navStack[navStack.length-1]},'',navPath(navStack[navStack.length-1]));navGuard=true}catch(e){}}
+function show(name,opts){
+ opts=opts||{};
+ if(opts.fromBack){/* stack already adjusted by back handler */}
+ else if(name==='home'){navStack=['home']}
+ else if(navStack[navStack.length-1]===name){/* same screen */}
+ else if(navStack.length>1&&navStack[navStack.length-2]===name){navStack.pop()}
+ else{navStack.push(name)}
+ document.body.dataset.screen=name;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
  $('screen-'+name).classList.add('active');
  const sc=$('screen-'+name).querySelector('.scroll');if(sc)sc.scrollTop=0;
+ navSyncUrl(name);
+ if(!opts.fromBack&&navStack.length>1&&!navGuard)navArm();
  if(name==='home')renderFriends();}
+function goBack(){
+ navGuard=false; // the sentinel entry was just consumed
+ // 1) an open sheet/menu/react-bar closes first, screen stays
+ if(document.querySelector('.sheet.open,.menu-pop.open,.react-bar.open')){closeSheets();navArm();return}
+ const cur=navStack[navStack.length-1];
+ // 2) in a live chat, back asks first (same as the in-app back arrow)
+ if(cur==='chat'&&partner&&chatLive){openSheet('leaveSheet');navArm();return}
+ // 3) at home root: do not re-arm, next back press leaves the site normally
+ if(navStack.length<=1){show('home',{fromBack:true});return}
+ // 4) step to previous screen, skipping stale chat/searching entries
+ if(cur==='searching'){clearTimeout(demoTimer);if(window.socket)socket.emit('cancel-find')}
+ navStack.pop();
+ while(navStack.length>1){
+   const t=navStack[navStack.length-1];
+   if(t==='chat'&&!partner){navStack.pop();continue}
+   if(t==='searching'){navStack.pop();continue}
+   break}
+ const target=navStack[navStack.length-1]||'home';
+ if(target==='home')navStack=['home'];
+ show(target,{fromBack:true});
+ if(target!=='home')navArm();}
+window.addEventListener('popstate',goBack);
+// seed: current entry + one sentinel, so first back press is handled above
+try{history.replaceState({ws:1,screen:'home'},'',location.pathname+location.search);navArm()}catch(e){}
 function openSheet(id){$('scrim').classList.add('open');$(id).classList.add('open')}
 function closeSheets(){document.querySelectorAll('.sheet,.menu-pop,.react-bar').forEach(s=>s.classList.remove('open'));$('scrim').classList.remove('open')}
 $('scrim').onclick=closeSheets;
@@ -1501,7 +1541,7 @@ function beginChat(d){
  updateFriendBtn();
  setAva($('partnerAva'),partner.avatar);$('partnerName').textContent=partner.nickname;
  setPartnerCountry();
- $('messages').innerHTML='';show('chat');
+ $('messages').innerHTML='';chatLive=true;show('chat');
  sysPill(d.friend?'Chatting with your friend 💗':'You are now chatting with a random stranger. Say hi! 👋');
  if(d.shared&&d.shared.length)sysPill('✨ You both like: '+d.shared.join(', '));
  else if(!d.friend)sysPill('🌸 No common interests, but who knows?');
@@ -1665,7 +1705,7 @@ function saveChat(){if(!chatLog.length){toast('Nothing to save yet');return}
  a.download='westangers-chat.txt';a.click();URL.revokeObjectURL(a.href);toast('Chat saved 💾 Keep it private — do not post it publicly.')}
 function endChat(reason){if(demo){demo=false;chatOver(reason);return}
  socket.emit('end');chatOver(reason)}
-function chatOver(reason){hideTyping();friendReqPending=null;updateFriendBtn();
+function chatOver(reason){chatLive=false;hideTyping();friendReqPending=null;updateFriendBtn();
  $('overText').textContent=reason==='disconnected'?'Your stranger disconnected.':
   reason==='blocked'?'That stranger was blocked.':'That stranger drifted away.';
  document.querySelectorAll('#ratingStars span').forEach(s=>s.classList.remove('lit'));rated=false;
@@ -1692,7 +1732,7 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
  socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
  socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)});armDemoFallback()};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
-$('leaveYes').onclick=()=>{closeSheets();if(!demo)socket.emit('end');demo=false;partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
+$('leaveYes').onclick=()=>{closeSheets();chatLive=false;if(!demo)socket.emit('end');demo=false;partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 
 // ---------- demo stranger ----------
 const DEMOS=[
