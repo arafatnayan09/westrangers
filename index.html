@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Strangerly — Talk to a random stranger</title>
 <meta name="description" content="Strangerly — anonymous text chat with a random stranger. No sign up.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
@@ -239,6 +239,14 @@ html[data-theme="light"] #chatCard::after{opacity:.07;color:#7c3aed}
 .chat-head,.composer,#replyBar{position:relative;z-index:2}
 .online-mini{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap;align-self:center}
 @media(max-width:560px){.online-mini{display:none}body[data-screen="chat"] #app{padding:5px 5px 0}}
+
+/* v17 mobile keyboard: header stays, composer rides above keyboard */
+html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;top:0;left:0;right:0;height:var(--app-h,100dvh);transform:translateY(var(--app-y,0px))}
+#messages{overscroll-behavior:contain}
+.scroll{overscroll-behavior:contain}
+.composer{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+body.kb-open .composer{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -896,6 +904,38 @@ $('adminSaveBtn').onclick=()=>{socket.emit('admin-action',{type:'save-settings',
  bannedWords:$('adminBanned').value.split('\n'),icebreakers:$('adminIce').value.split('\n'),
  notice:$('adminNotice').value,autoBanThreshold:Number($('adminThreshold').value)||0});
  toast('Settings saved ✓')};
+
+
+// --- mobile keyboard fit: app height follows the visual viewport ---
+// Keyboard open -> visual viewport shrinks -> chat header stays at top,
+// messages area shrinks, composer sits right above the keyboard.
+(function(){
+ const vv=window.visualViewport;
+ let raf=0;
+ function fit(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(()=>{
+   const h=vv?vv.height:window.innerHeight;
+   const y=vv?vv.offsetTop:0;
+   const root=document.documentElement.style;
+   root.setProperty('--app-h',Math.round(h)+'px');
+   root.setProperty('--app-y',Math.round(y)+'px');
+   document.body.classList.toggle('kb-open',!!vv&&(window.innerHeight-vv.height)>120);
+   if(window.scrollY)window.scrollTo(0,0);
+   if(document.body.dataset.screen==='chat'&&document.activeElement===$('msgInput'))scrollMsgs();
+  });
+ }
+ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+ window.addEventListener('resize',fit);
+ window.addEventListener('orientationchange',()=>setTimeout(fit,120));
+ const inp=$('msgInput');
+ inp.addEventListener('focus',()=>{fit();setTimeout(()=>{fit();scrollMsgs()},80);setTimeout(()=>{fit();scrollMsgs()},350)});
+ inp.addEventListener('blur',()=>{setTimeout(fit,60);setTimeout(fit,320)});
+ document.addEventListener('focusin',fit);
+ document.addEventListener('focusout',()=>setTimeout(fit,80));
+ window.__fitViewport=fit;
+ fit();
+})();
 
 show('home');renderFriends();
 </script>
