@@ -153,14 +153,17 @@ html[data-theme="light"] .tag{color:#db2777;background:#fdf2f8}
 @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
 .msg.them{background:var(--bubble-them);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg.mine{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border-bottom-right-radius:6px;box-shadow:0 10px 24px rgba(236,72,153,.32)}
-.msg .time{display:inline-block;font-size:10.5px;opacity:.65;margin-left:9px;white-space:nowrap;vertical-align:baseline}
+.msg .meta{float:right;display:inline-flex;align-items:baseline;gap:5px;margin:11px 0 0 10px;white-space:nowrap}
+.msg .time{font-size:10.5px;opacity:.65;white-space:nowrap}
 .msg .quote{border-left:3px solid var(--pink);background:rgba(0,0,0,.14);border-radius:9px;padding:6px 10px;font-size:12.5px;margin-bottom:7px;opacity:.92}
 html[data-theme="light"] .msg.them .quote{background:rgba(255,255,255,.55)}
 .msg .react-badge{position:absolute;right:-7px;bottom:-12px;background:var(--menu);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:popIn .3s}
 .msg-wrap{display:flex;flex-direction:column;flex:0 1 auto;min-width:0;max-width:min(80%,520px)}
 .msg-wrap.mine{align-items:flex-end}
-.seen{font-size:12px;color:var(--pink2);font-weight:800;padding:1px 5px 0}
+.seen{font-size:11.5px;line-height:1.25;color:var(--pink2);font-weight:800;padding:2px 5px 0;white-space:nowrap;animation:popIn .18s}
+.seen.sent{color:var(--faint);font-weight:700}
 html[data-theme="light"] .seen{color:#db2777}
+html[data-theme="light"] .seen.sent{color:var(--faint)}
 .msg-dots{display:none;background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:50%;width:30px;height:30px;cursor:pointer;font-weight:900;flex:none;transition:transform .15s}
 .msg-dots:hover{transform:scale(1.15);color:var(--pink2)}
 @media(hover:hover) and (pointer:fine){.msg-row:hover .msg-dots{display:block}}
@@ -294,6 +297,15 @@ body.kb-anim #chatCard,body.kb-anim .card,body.kb-anim .pill,body.kb-anim .icon-
 body.kb-anim #chatCard{box-shadow:none}
 body.kb-anim .blob,body.kb-anim .petal,body.kb-anim .spark{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.blob,.petal,.spark{animation:none}.screen.active,.msg,.sys,.ice{animation-duration:.01s}}
+
+/* v20 desktop chat: brand header back on top (phone chat stays headerless) */
+@media(min-width:980px){
+ body[data-screen="chat"] header.top{display:flex;padding:8px 2px 6px}
+ body[data-screen="chat"] #app{padding-top:0}
+ body[data-screen="chat"] .logo{font-size:19px}
+ body[data-screen="chat"] .logo small{font-size:7.5px}
+ body[data-screen="chat"] .online-mini{display:none}
+}
 </style>
 </head>
 <body>
@@ -711,7 +723,8 @@ socket.on('friend-presence',d=>{if(d.online)friendsOnline.add(d.identity);else f
 socket.on('banned',d=>{toast('⛔ '+(d.message||'You have been banned.'));show('home')});
 socket.on('waiting',()=>{show('searching');armDemoFallback()});
 socket.on('matched',d=>{clearTimeout(demoTimer);demo=false;partner=d.partner;beginChat(d)});
-socket.on('message',d=>{receiveMsg(d);socket.emit('seen')});
+socket.on('message',d=>{markSeen();receiveMsg(d);if(!document.hidden)socket.emit('seen')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&partner&&!demo)socket.emit('seen')});
 socket.on('message-ack',()=>{});
 socket.on('seen',markSeen);
 socket.on('typing',v=>showTyping(v));
@@ -804,9 +817,11 @@ function addMsg(text,mine,opts){
   q.innerHTML='<b>'+(opts.replyTo.mine?'You':escapeHtml(partner?partner.nickname:'Stranger'))+'</b><br>';
   q.appendChild(document.createTextNode(opts.replyTo.text));el.appendChild(q)}
  el.appendChild(document.createTextNode(text));
- const tm=document.createElement('div');tm.className='time';tm.textContent=timeStr();el.appendChild(tm);
+ const meta=document.createElement('span');meta.className='meta';
+ const tm=document.createElement('span');tm.className='time';tm.textContent=timeStr();meta.appendChild(tm);
+ el.appendChild(meta);
  wrap.appendChild(el);
- if(mine){const s=document.createElement('div');s.className='seen';s.style.visibility='hidden';s.textContent='Seen ✓✓';wrap.appendChild(s)}
+ if(mine){wrap.dataset.status='sent';const s=document.createElement('div');s.className='seen sent';s.textContent='Sent';wrap.appendChild(s)}
  const dots=document.createElement('button');dots.className='msg-dots';dots.textContent='⋮';dots.title='Reply / react';
  dots.onclick=e=>{e.stopPropagation();openMsgMenu(el,dots)};
  if(mine){row.appendChild(wrap);row.appendChild(dots)}else{row.appendChild(wrap);row.appendChild(dots)}
@@ -815,16 +830,20 @@ function addMsg(text,mine,opts){
  const note=safetyNote(text);
  if(note){const n=document.createElement('div');n.className='safety';n.textContent=note;$('messages').appendChild(n)}
  attachMsgGestures(el,mine,text,id);
- scrollMsgs();return el}
+ refreshMsgStatus();scrollMsgs();return el}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function receiveMsg(d){hideTyping();addMsg(d.text,false,{id:d.id,replyTo:d.replyTo});beep();
  const f=friends.find(x=>partner&&x.identity===partner.identity);
  if(f){f.last=d.text.slice(0,40);f.ts=Date.now();saveFriends()}}
-function markSeen(){document.querySelectorAll('.seen').forEach(s=>s.style.visibility='hidden');
- const all=document.querySelectorAll('.msg-wrap.mine .seen');
- if(all.length)all[all.length-1].style.visibility='visible'}
+function refreshMsgStatus(){const wraps=document.querySelectorAll('.msg-wrap.mine');
+ wraps.forEach((w,i)=>{const s=w.querySelector('.seen');if(!s)return;
+  const seen=w.dataset.status==='seen';
+  s.textContent=seen?'Seen':'Sent';s.classList.toggle('sent',!seen);
+  s.style.display=i===wraps.length-1?'block':'none'})}
+function markSeen(){document.querySelectorAll('.msg-wrap.mine').forEach(w=>w.dataset.status='seen');
+ refreshMsgStatus()}
 function removeLastMine(){const rows=document.querySelectorAll('.msg-row.mine');
- if(rows.length)rows[rows.length-1].remove();chatLog.pop()}
+ if(rows.length)rows[rows.length-1].remove();chatLog.pop();refreshMsgStatus()}
 function setReaction(id,emoji){const el=document.querySelector('.msg[data-id="'+CSS.escape(id)+'"]');if(!el)return;
  let b=el.querySelector('.react-badge');if(!b){b=document.createElement('span');b.className='react-badge';el.appendChild(b)}
  b.textContent=emoji}
@@ -849,9 +868,8 @@ function sendMsg(){const inp=$('msgInput');const text=inp.value.trim();if(!text|
  addMsg(text,true,{id,replyTo:reply});
  replyTarget=null;updateReplyBar();
  if(!careAlreadyShown&&SELF_HARM.some(w=>text.toLowerCase().includes(w)))showCare();
- if(demo){demoReply(text);return}
- socket.emit('message',{id,text,replyTo:reply});
- setTimeout(markSeen,900)}
+ if(demo){setTimeout(markSeen,550+Math.random()*450);demoReply(text);return}
+ socket.emit('message',{id,text,replyTo:reply})}
 $('sendBtn').onclick=sendMsg;
 $('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
 let typingSent=false;
