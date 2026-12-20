@@ -7,7 +7,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
 
 const config = require('./config');
