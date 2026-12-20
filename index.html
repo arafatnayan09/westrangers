@@ -13,11 +13,11 @@
 <meta property="og:site_name" content="Strangerly">
 <meta property="og:title" content="Strangerly — Talk to a random stranger">
 <meta property="og:description" content="Anonymous text chat with a random stranger. No sign up.">
-<meta property="og:url" content="https://strangerbond.onrender.com/">
-<meta property="og:image" content="https://strangerbond.onrender.com/logo.png">
+<meta property="og:url" content="https://strangerly-51xe.onrender.com/">
+<meta property="og:image" content="https://strangerly-51xe.onrender.com/logo.png">
 <meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="Strangerly — Talk to a random stranger">
-<meta name="twitter:image" content="https://strangerbond.onrender.com/logo.png">
+<meta name="twitter:image" content="https://strangerly-51xe.onrender.com/logo.png">
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -1354,11 +1354,14 @@ $('hrSend').onclick=()=>{const m=$('hrMessage').value.trim();
  if(m.length<3){toast('Tell us what happened first');return}
  socket.emit('help-report',{when:$('hrWhen').value.trim(),message:m,contact:$('hrContact').value.trim()});
  $('hrSend').disabled=true;$('hrSend').textContent='Sending…'};
-// direct routes /protect /appeal /transparency …
-(function(){const r=location.pathname.replace('/','');
- if(r==='admin'||location.hash==='#admin'){show('admin');return}
+// direct routes /admin /protect /appeal /transparency …
+function routeFromUrl(){const r=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();
+ if(r==='admin'||location.hash==='#admin'){show('admin');return true}
  if(POLICY_SCREENS.includes(r)){policyReturn='home';show(r);
-  setTimeout(()=>openPolicyHook(r),600)}})();
+  setTimeout(()=>openPolicyHook(r),600);return true}
+ return false}
+routeFromUrl();
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin')show('admin')});
 let fbCategory='Idea';
 document.querySelectorAll('#fbCats .chip').forEach(c=>c.onclick=()=>{fbCategory=c.dataset.cat;
  document.querySelectorAll('#fbCats .chip').forEach(x=>x.classList.toggle('sel',x===c))});
@@ -1812,7 +1815,7 @@ $('adminSaveBtn').onclick=()=>{socket.emit('admin-action',{type:'save-settings',
  fit();
 })();
 
-show('home');renderFriends();
+if(!routeFromUrl())show('home');renderFriends();
 </script>
 </body>
 </html>
