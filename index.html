@@ -728,10 +728,9 @@ html[data-theme="light"] .particle{opacity:.65}
    <div class="card" style="margin-top:14px">
     <label class="agree"><input type="checkbox" id="agreeBox"><span>I'm 18 or older, and I agree to the house rules, <span class="inline-link" data-policy="terms">Terms</span> and <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</span></label>
    </div>
-   <div class="card" style="margin-top:14px"><b style="font-size:16.5px">🤖 Quick human check</b>
-    <div style="color:var(--muted);font-size:13px;margin:5px 0 11px">Bots are not welcome here. Solve this tiny sum once:</div>
-    <div style="display:flex;gap:10px;align-items:center"><b id="captchaQ" style="font-size:20px;white-space:nowrap">… + … =</b>
-    <input type="text" id="captchaInput" inputmode="numeric" maxlength="3" placeholder="Answer" autocomplete="off" style="max-width:140px"></div><div id="turnstileBox" style="margin-top:10px"></div></div>
+   <div class="card" id="humanCheckCard" style="margin-top:14px;display:none"><b style="font-size:16.5px">🤖 Quick human check</b>
+    <div style="color:var(--muted);font-size:13px;margin:5px 0 11px">Bots are not welcome here. Verify you're human once:</div>
+    <div id="turnstileBox"></div></div>
    <button class="big-btn" id="pairBtn" disabled>Pair me up</button>
    <div class="footer-links"><a data-policy="respect">Respect</a>·<a data-policy="terms">Terms</a>·<a data-policy="privacy">Privacy</a>·<a data-policy="safety">Safety</a>·<a data-policy="feedback">Feedback</a></div>
   </div>
@@ -1024,7 +1023,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li>Phone numbers never send; links and socials stay private in stranger chats.</li>
    <li>Ban IDs, a ban appeal page, a warning before a ban, and the quiet zone.</li>
    <li><span class="inline-link" data-policy="walkthrough">Safety walkthrough</span>, <span class="inline-link" data-policy="transparency">transparency numbers</span>, <span class="inline-link" data-policy="faq">FAQ</span> and <span class="inline-link" data-policy="fakes">Spot fakes</span> pages.</li>
-   <li>A tiny human check before matching, and danger alerts for serious threats.</li></ul></div>
+   <li>A Cloudflare Turnstile human check before matching, and danger alerts for serious threats.</li></ul></div>
   <div class="card policy-card"><h3>20 December 2026 — Friends &amp; country</h3><ul>
    <li>Friend requests with the + button, a friends list with remove, no sign-up.</li>
    <li>Your stranger's country under their name; active count in chat.</li>
@@ -1044,7 +1043,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <details class="card faq"><summary>Why was my message not sent?</summary><p>It likely contained a banned word, a phone number, a link in a stranger chat, or a protected detail. Only you see the red note. If it was a mistake, tell us on the <span class="inline-link" data-policy="feedback">Feedback</span> page.</p></details>
   <details class="card faq"><summary>I was banned. What now?</summary><p>Your ban screen shows a Ban ID. Appeal on the <span class="inline-link" data-policy="appeal">ban appeal</span> page — every appeal is read by a person.</p></details>
   <details class="card faq"><summary>Are my chats stored?</summary><p>No. Chats pass through and are gone when they end, unless reported or saved by you to your own device. Only a message left for an offline friend waits on the server until they return (7 days at most), then it is deleted. See the <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</p></details>
-  <details class="card faq"><summary>Why a tiny maths question?</summary><p>It is a light human check that keeps bots out. You solve it once per visit.</p></details>
+  <details class="card faq"><summary>Why a human check?</summary><p>Cloudflare Turnstile keeps bots out. You verify once per visit — no maths, usually just a tick.</p></details>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
@@ -1596,7 +1595,7 @@ socket.on('connect',()=>{saveProfile();
  socket.emit('hello',{identity,secret:identitySecret,device:deviceSignal(),profile,friends:friends.map(f=>f.identity),
   hint:{tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),lang:navigator.language||''}})});
 socket.on('hello-ok',d=>{$('onlineCount').textContent=d.online;$('onlineCountChat').textContent=d.online;
- friendsOnline=new Set(d.friendsOnline||[]);if(d.captcha)setCaptcha(d.captcha);applySettings(d);renderFriends()});
+ friendsOnline=new Set(d.friendsOnline||[]);applySettings(d);renderFriends()});
 socket.on('online',n=>{$('onlineCount').textContent=n;$('onlineCountChat').textContent=n});
 socket.on('identity-error',d=>toast((d&&d.message)||'Identity problem — please refresh'));
 socket.on('waiting-relaxed',d=>{toast(d&&d.level>=2?'Still searching — widening to worldwide 🌍':'Still searching — widening language options ✨')});
@@ -1618,16 +1617,29 @@ function renderSponsor(sp){
   else link.style.display='none';
  });
 }
-let turnstileSiteKey='',turnstileToken='';
-function setupTurnstile(key){if(!key||key===turnstileSiteKey)return;turnstileSiteKey=key;
- const box=$('turnstileBox');if(!box)return;
+let turnstileSiteKey='',turnstileToken='',turnstileRequired=false,turnstileDone=false,turnstileWidgetId=null;
+function setupTurnstile(key){const card=$('humanCheckCard'),box=$('turnstileBox');
+ if(!key||!turnstileRequired){if(card)card.style.display='none';return}
+ if(card&&!turnstileDone)card.style.display='block';
+ if(key===turnstileSiteKey||!box)return;turnstileSiteKey=key;
  const render=()=>{if(window.turnstile&&!box.dataset.done){box.dataset.done='1';
-  window.turnstile.render(box,{sitekey:key,callback:t=>{turnstileToken=t}})}};
+  turnstileWidgetId=window.turnstile.render(box,{sitekey:key,theme:'auto',
+   callback:t=>{turnstileToken=t},
+   'expired-callback':()=>{turnstileToken=''},
+   'error-callback':()=>{turnstileToken=''}})}};
  if(window.turnstile)render();
- else{const sc=document.createElement('script');
-  sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.onload=render;document.head.appendChild(sc)}}
+ else if(!document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')){
+  const sc=document.createElement('script');
+  sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.defer=true;sc.onload=render;document.head.appendChild(sc)}}
+function resetTurnstile(){turnstileToken='';
+ if(window.turnstile&&turnstileWidgetId!==null){try{window.turnstile.reset(turnstileWidgetId)}catch(e){}}
+ const card=$('humanCheckCard');if(card&&turnstileRequired&&!turnstileDone)card.style.display='block'}
+socket.on('human-ok',()=>{turnstileDone=true;turnstileToken='';
+ const card=$('humanCheckCard');if(card)card.style.display='none'});
+socket.on('turnstile-required',()=>{turnstileDone=false;resetTurnstile();show('rules');
+ toast('Complete the human check first 🤖')});
 function applySettings(d){if(!d)return;
- if(d.turnstileSiteKey)setupTurnstile(d.turnstileSiteKey);
+ turnstileRequired=!!d.turnstileRequired;setupTurnstile(d.turnstileSiteKey||'');
  if(d.icebreakers&&d.icebreakers.length)icebreakers=d.icebreakers;
  if(typeof d.supportEmail==='string')supportEmail=d.supportEmail;
  if(typeof d.reportEmail==='string')reportEmail=d.reportEmail;
@@ -1749,16 +1761,12 @@ function addFriend(d){const ex=friends.find(f=>f.identity===d.identity);
  if(partner&&partner.identity===d.identity){partnerIsFriend=true;friendReqPending=null;updateFriendBtn()}}
 
 // ---------- matching flow ----------
-let captchaAnswer=null,captchaDone=false;
-function setCaptcha(c){if(!c)return;captchaAnswer=null;
- $('captchaQ').textContent=c.q||'… + … =';$('captchaInput').value=''}
-socket.on('captcha',c=>{captchaDone=false;setCaptcha(c);show('rules');
- toast('Quick human check first 🤖')});
 $('pairBtn').onclick=()=>{saveProfile();
- if(!captchaDone){const v=$('captchaInput').value.trim();
-  if(!v){toast('Solve the tiny sum first 🤖');$('captchaInput').focus();return}}
+ if(turnstileRequired&&!turnstileDone&&!turnstileToken){
+  const card=$('humanCheckCard');if(card)card.style.display='block';
+  toast('Complete the human check first 🤖');return}
  setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value),turnstile:turnstileToken})};
+ socket.emit('find',{scope,interests:[...interests],profile,turnstile:turnstileToken})};
 $('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
 
 // ---------- chat ----------
@@ -1958,7 +1966,7 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
   clearTimeout(nextArmTimer);nextArmTimer=setTimeout(disarmNext,3500);return}
  disarmNext();
  socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value),turnstile:turnstileToken})};
+ socket.emit('find',{scope,interests:[...interests],profile,turnstile:turnstileToken})};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
 $('leaveYes').onclick=()=>{closeSheets();chatLive=false;socket.emit('end');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 

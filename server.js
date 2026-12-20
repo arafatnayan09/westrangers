@@ -448,7 +448,9 @@ function cleanSponsorImage(v) {
 if (store.sponsor) store.sponsor.image = cleanSponsorImage(store.sponsor.image);
 function publicSettings() { return { notice: store.notice, icebreakers: store.icebreakers,
  supportEmail: config.supportEmail || '', reportEmail: config.reportEmail || '', contactEmail: config.contactEmail || '',
- turnstileSiteKey: config.turnstileSiteKey || '', sponsor: store.sponsor || { enabled:false } }; }
+ turnstileSiteKey: (config.turnstileSiteKey && config.turnstileSecret) ? config.turnstileSiteKey : '',
+ turnstileRequired: !!(config.turnstileSiteKey && config.turnstileSecret),
+ sponsor: store.sponsor || { enabled:false } }; }
 function transparencyData(){return {chats:store.stats.chats,messages:store.stats.messages,
  reports:store.reports.length,blocked:store.stats.blocked||0,bans:store.stats.bans||Object.keys(store.bans).length,
  activeBans:Object.keys(store.bans).length,appeals:(store.appeals||[]).length,
@@ -622,20 +624,15 @@ function ipRate(socket,kind,limit,windowMs){
   return arr.length<=limit;
 }
 const adminAttempts=new Map();
+const turnstileConfigured = () => !!(config.turnstileSiteKey && config.turnstileSecret);
 async function verifyTurnstile(token,ip){
-  if(!config.turnstileSecret) return true;
+  if(!turnstileConfigured()) return true;
   if(!token) return false;
   try{
     const body=new URLSearchParams({secret:config.turnstileSecret,response:String(token).slice(0,2048),remoteip:ip||''});
-    const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body});
+    const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body,signal:AbortSignal.timeout(5000)});
     const j=await r.json(); return !!j.success;
   }catch(e){ return false; }
-}
-const NUM_NAMES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
-function makeCaptcha(socket){
-  const a=2+Math.floor(Math.random()*7), b=2+Math.floor(Math.random()*7);
-  socket.data.captchaAnswer=a+b; socket.data.captchaExp=Date.now()+10*60000; socket.data.captchaTries=0;
-  return { q: NUM_NAMES[a]+' + '+NUM_NAMES[b]+' =', id: crypto.randomBytes(6).toString('hex') };
 }
 io.on('connection', (socket) => {
   if(!ipRate(socket,'conn',60,60000)){socket.emit('rate-limited');socket.disconnect(true);return}
@@ -682,9 +679,8 @@ io.on('connection', (socket) => {
       const s = socketsByIdentity.get(fid); return s && s.size > 0;
     });
     socket.data.identitySeenAt=Date.now(); store.identitySeen[identity]=Date.now();
-    const cap=makeCaptcha(socket);
     socket.emit('hello-ok', { online: onlineCount(), friendsOnline, country: socket.data.country || null,
-      captcha: cap, ...publicSettings() });
+      ...publicSettings() });
     notifyWatchers(identity, true, socket.data.profile, socket.data.country);
     broadcastOnline();
     deliverOffline(identity); // friend messages sent while offline arrive now
@@ -694,21 +690,16 @@ io.on('connection', (socket) => {
 
   socket.on('find', async (data) => {
     if(!ipRate(socket,'find',20,60000)){socket.emit('rate-limited');return}
-    if(config.turnstileSecret && !socket.data.turnstileOk){
+    // Cloudflare Turnstile is the only human check (no maths captcha).
+    // Until BOTH keys are set on Render, matching stays open behind the
+    // existing per-IP rate limits so the site keeps working.
+    if(turnstileConfigured() && !socket.data.turnstileOk){
       const ok=await verifyTurnstile(data&&data.turnstile,ipOf(socket));
-      if(!ok){socket.emit('captcha',{...makeCaptcha(socket),turnstile:true});return}
+      if(!ok){socket.emit('turnstile-required');return}
       socket.data.turnstileOk=true;
+      socket.emit('human-ok');
     }
     if (!socket.data.identity) return;
-    if (!socket.data.captchaOk) {
-      const ans = Number(data && data.captcha);
-      socket.data.captchaTries=(socket.data.captchaTries||0)+1;
-      if (!socket.data.captchaAnswer || Date.now()>(socket.data.captchaExp||0) ||
-          socket.data.captchaTries>5 || ans !== socket.data.captchaAnswer) {
-        socket.emit('captcha', makeCaptcha(socket)); return;
-      }
-      socket.data.captchaOk = true; socket.data.captchaAnswer=null;
-    }
     if (isBanned(socket.data.identity)) { socket.emit('banned', banPayload(socket.data.identity)); return; }
     if (data && data.profile) socket.data.profile = cleanProfile(data.profile);
     endPair(socket, 'next');

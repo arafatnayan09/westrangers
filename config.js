@@ -28,8 +28,9 @@ module.exports = {
   // on Render; without it data.json file fallback is used.
   databaseUrl: process.env.DATABASE_URL || '',
 
-  // Optional Cloudflare Turnstile (free). Set BOTH keys on Render to
-  // enable; without them the built-in human check is used.
+  // Cloudflare Turnstile human check (free) — replaces the old maths
+  // captcha. Set BOTH keys on Render to enable; until then matching
+  // stays open behind per-IP rate limits (no maths question shown).
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
   // Only trust X-Forwarded-For behind a known proxy (Render sets RENDER=true).
