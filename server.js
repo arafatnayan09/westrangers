@@ -24,15 +24,17 @@ app.get('/robots.txt', (req, res) => {
     'User-agent: *',
     'Allow: /',
     'Disallow: /admin',
+    'Disallow: /admin/',
     '',
-    'Sitemap: https://strangerly-51xe.onrender.com/sitemap.xml',
+    'Sitemap: https://westrangers.onrender.com/sitemap.xml',
     ''
   ].join('\n'));
 });
 app.get('/sitemap.xml', (req, res) => {
-  const base = 'https://strangerly-51xe.onrender.com';
-  const pages = ['/', '/help', '/faq', '/safety', '/respect', '/terms', '/privacy', '/transparency', '/updates'];
-  const urls = pages.map(p => `  <url><loc>${base}${p}</loc></url>`).join('\n');
+  const base = 'https://westrangers.onrender.com';
+  const pages = [['/', '1.0', 'daily'], ['/help', '0.8', 'weekly'], ['/faq', '0.8', 'weekly'], ['/safety', '0.7', 'monthly'], ['/respect', '0.7', 'monthly'], ['/terms', '0.5', 'monthly'], ['/privacy', '0.5', 'monthly'], ['/transparency', '0.6', 'monthly'], ['/updates', '0.6', 'weekly']];
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = pages.map(([p, pr, cf]) => `  <url><loc>${base}${p}</loc><lastmod>${today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('\n');
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<!-- WeStrangers -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 });
 
