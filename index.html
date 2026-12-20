@@ -110,7 +110,7 @@ h1.hero{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.12;letter-s
 .label{letter-spacing:2.5px;font-size:11px;color:var(--pink2);font-weight:900;margin:16px 0 9px}
 html[data-theme="light"] .label{color:var(--pink)}
 .label:first-child{margin-top:0}
-input[type=text],input[type=password],textarea,select{width:100%;background:var(--input);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+input[type=text],input[type=password],input[type=url],textarea,select{width:100%;background:var(--input);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
 input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 4px rgba(20,184,166,.18)}
 .avatars{display:flex;gap:7px;flex-wrap:wrap}
 .avatars button{font-size:22px;background:transparent;border:2px solid transparent;border-radius:50%;padding:6px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s;line-height:1}
@@ -406,6 +406,10 @@ html[data-theme="light"] .online-mini{backdrop-filter:blur(14px) saturate(160%);
 #sponsorOverCard{margin-top:14px;background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:14px}
 @media(max-width:420px){.sponsor-img{width:60px;height:60px;border-radius:14px}.sponsor-inner{gap:11px}}
 #adminSponsorPreview{display:none;width:72px;height:72px;object-fit:cover;border-radius:16px;margin-top:10px;background:var(--card2)}
+.sponsor-upload-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.sponsor-upload-row .small-btn{padding:10px 16px;font-size:14px}
+#adminSponsorFile{display:none}
+#adminSponsorImgNote{color:var(--muted);font-size:12.5px;line-height:1.5}
 details.faq{padding:16px 20px;margin-bottom:12px}details.faq summary{font-weight:900;cursor:pointer;font-size:16px}details.faq p{color:var(--muted);line-height:1.7}
 .policy-kicker{letter-spacing:.22em;font-size:11px;font-weight:900;color:var(--pink2);text-transform:uppercase}
 .policy-hero{padding:26px 24px;margin-bottom:14px}
@@ -1066,7 +1070,14 @@ html[data-theme="light"] .particle{opacity:.65}
       <label class="agree"><input type="checkbox" id="adminSponsorOn"><span>Show sponsor card</span></label>
       <div class="label">TITLE</div><input type="text" id="adminSponsorTitle" maxlength="80">
       <div class="label">TEXT</div><input type="text" id="adminSponsorText" maxlength="200">
-      <div class="label">IMAGE URL (optional, https://…)</div><input type="url" id="adminSponsorImage" maxlength="500" placeholder="https://example.com/image.jpg">
+      <div class="label">IMAGE (optional)</div>
+      <div class="sponsor-upload-row">
+       <label class="small-btn" for="adminSponsorFile" style="cursor:pointer">📷 Upload image</label>
+       <input type="file" id="adminSponsorFile" accept="image/png,image/jpeg,image/webp,image/gif">
+       <button type="button" class="small-btn grey" id="adminSponsorRemove" style="display:none">Remove image</button>
+       <span id="adminSponsorImgNote">PNG/JPG/WebP/GIF, max 10 MB — auto-resized &amp; compressed before saving.</span>
+      </div>
+      <div class="label">…OR IMAGE URL (https://…)</div><input type="url" id="adminSponsorImage" maxlength="500" placeholder="https://example.com/image.jpg">
       <img id="adminSponsorPreview" alt="Sponsor image preview">
       <div class="label">LINK (https://…)</div><input type="text" id="adminSponsorUrl" maxlength="300">
       <div class="label">BUTTON TEXT (optional)</div><input type="text" id="adminSponsorButton" maxlength="30" placeholder="Learn more">
@@ -1491,7 +1502,7 @@ function renderSponsor(sp){
   card.style.display='block';
   $(titleId).textContent=sp.title||'';$(textId).textContent=sp.text||'';
   const img=$(imgId);
-  if(sp.image&&/^https:\/\//.test(sp.image)){img.alt=sp.title||'Sponsored';img.onerror=()=>{img.style.display='none'};img.src=sp.image;img.style.display='block'}
+  if(sp.image&&(/^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/.test(sp.image))){img.alt=sp.title||'Sponsored';img.onerror=()=>{img.style.display='none'};img.src=sp.image;img.style.display='block'}
   else{img.removeAttribute('src');img.style.display='none'}
   const link=$(linkId);
   if(sp.url&&/^https:\/\//.test(sp.url)){link.href=sp.url;link.textContent=sp.button||'Learn more';link.style.display='inline-flex'}
@@ -1875,24 +1886,65 @@ function renderAdmin(d){
   r=>'🚨 <b>'+escapeHtml(r.name||'stranger')+'</b>: '+escapeHtml(r.text)+'<br><small style="color:var(--muted)">'+new Date(r.at).toLocaleString()+'</small>','clear-danger');
  if(d.sponsor){$('adminSponsorOn').checked=!!d.sponsor.enabled;
   $('adminSponsorTitle').value=d.sponsor.title||'';$('adminSponsorText').value=d.sponsor.text||'';
-  $('adminSponsorUrl').value=d.sponsor.url||'';$('adminSponsorImage').value=d.sponsor.image||'';
+  $('adminSponsorUrl').value=d.sponsor.url||'';
+  if(!sponsorImgDirty){const im=d.sponsor.image||'';
+   if(/^data:image\//.test(im)){sponsorImageData=im;$('adminSponsorImage').value=''}
+   else{sponsorImageData='';$('adminSponsorImage').value=im}}
   $('adminSponsorButton').value=d.sponsor.button||'';updateSponsorPreview()}
  $('adminBanned').value=d.bannedWords.join('\n');
  $('adminIce').value=d.icebreakers.join('\n');
  $('adminNotice').value=d.notice||'';
  $('adminThreshold').value=d.autoBanThreshold;
 }
-function updateSponsorPreview(){const img=$('adminSponsorPreview'),v=$('adminSponsorImage').value.trim();
- if(/^https:\/\//.test(v)){img.onerror=()=>{img.style.display='none'};img.src=v;img.style.display='block'}
- else{img.removeAttribute('src');img.style.display='none'}}
-$('adminSponsorImage').addEventListener('input',updateSponsorPreview);
+let sponsorImageData='',sponsorImgDirty=false;
+const SPONSOR_IMG_MAX_CHARS=240000; // data URL cap, server limit is 262144
+function sponsorImgKb(v){return Math.max(1,Math.round((v.length*3/4)/1024))}
+function updateSponsorPreview(){const img=$('adminSponsorPreview'),url=$('adminSponsorImage').value.trim();
+ const v=sponsorImageData||(/^https:\/\//.test(url)?url:'');
+ if(v){img.onerror=()=>{img.style.display='none'};img.src=v;img.style.display='block'}
+ else{img.removeAttribute('src');img.style.display='none'}
+ $('adminSponsorRemove').style.display=v?'inline-block':'none';
+ $('adminSponsorImgNote').textContent=sponsorImageData
+  ?('Uploaded image ready ('+sponsorImgKb(sponsorImageData)+' KB after compression) — it will be used instead of the URL. Press Save settings to publish.')
+  :'PNG/JPG/WebP/GIF, max 10 MB — auto-resized & compressed before saving.'}
+$('adminSponsorImage').addEventListener('input',()=>{sponsorImgDirty=true;updateSponsorPreview()});
+$('adminSponsorRemove').onclick=()=>{sponsorImageData='';sponsorImgDirty=true;$('adminSponsorImage').value='';$('adminSponsorFile').value='';updateSponsorPreview();toast('Sponsor image removed — press Save settings')};
+$('adminSponsorFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){toast('Please choose a PNG, JPG, WebP or GIF image');return}
+ if(file.size>10*1024*1024){toast('Image is too big — max 10 MB');return}
+ $('adminSponsorImgNote').textContent='Resizing & compressing…';
+ try{
+  const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  const iw=bmp.width,ih=bmp.height;
+  if(!iw||!ih||iw>12000||ih>12000)throw new Error('bad size');
+  let data='';
+  for(const maxDim of [512,384,288,216]){
+   const scale=Math.min(1,maxDim/Math.max(iw,ih));
+   const w=Math.max(1,Math.round(iw*scale)),h=Math.max(1,Math.round(ih*scale));
+   const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+   const ctx=cv.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
+   for(const q of [0.85,0.75,0.65,0.55,0.45]){
+    let out=cv.toDataURL('image/webp',q);
+    if(!/^data:image\/webp/.test(out))out=cv.toDataURL('image/jpeg',q);
+    data=out;
+    if(out.length<=SPONSOR_IMG_MAX_CHARS)break;
+   }
+   if(data.length<=SPONSOR_IMG_MAX_CHARS)break;
+  }
+  if(bmp.close)bmp.close();
+  if(!data||data.length>SPONSOR_IMG_MAX_CHARS){toast('Could not compress that image enough — try a smaller one');updateSponsorPreview();return}
+  sponsorImageData=data;sponsorImgDirty=true;updateSponsorPreview();
+  toast('Image ready ('+sponsorImgKb(data)+' KB) — press Save settings ✓');
+ }catch(err){toast('Could not read that image');updateSponsorPreview()}
+});
 $('adminSaveBtn').onclick=()=>{socket.emit('admin-action',{type:'save-settings',
  bannedWords:$('adminBanned').value.split('\n'),icebreakers:$('adminIce').value.split('\n'),
  notice:$('adminNotice').value,autoBanThreshold:Number($('adminThreshold').value)||0,
  sponsor:{enabled:$('adminSponsorOn').checked,title:$('adminSponsorTitle').value,
   text:$('adminSponsorText').value,url:$('adminSponsorUrl').value,
-  image:$('adminSponsorImage').value.trim(),button:$('adminSponsorButton').value.trim()}});
- toast('Settings saved ✓')};
+  image:sponsorImageData||$('adminSponsorImage').value.trim(),button:$('adminSponsorButton').value.trim()}});
+ sponsorImgDirty=false;toast('Settings saved ✓')};
 
 
 // --- mobile keyboard fit (v19: rAF-throttled, no layout thrash) ---

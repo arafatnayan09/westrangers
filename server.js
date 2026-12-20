@@ -11,7 +11,7 @@ const config = require('./config');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 1e6 });
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 ['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes','/admin'].forEach(r=>app.get(r,(req,res)=>res.sendFile(path.join(__dirname,'index.html'))));
@@ -191,6 +191,25 @@ const recentPairBlocks = new Set();
 
 function onlineCount() { return io.engine.clientsCount; }
 function broadcastOnline() { io.emit('online', onlineCount()); }
+// Sponsor image: https URL, or an uploaded data URL (admin file picker,
+// client-resized). Caps keep every visitor's settings payload light.
+const SPONSOR_IMG_MAX_CHARS = 262144; // ~196 KB decoded
+function cleanSponsorImage(v) {
+  v = String(v || '');
+  if (/^https:\/\//.test(v)) return v.slice(0, 500);
+  const m = v.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!m || v.length > SPONSOR_IMG_MAX_CHARS || m[2].length % 4 !== 0) return '';
+  let head;
+  try { head = Buffer.from(m[2].slice(0, 64), 'base64'); } catch (e) { return ''; }
+  const kind = m[1];
+  const ok = kind === 'png'
+    ? head.length >= 8 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+    : kind === 'jpeg'
+      ? head.length >= 3 && head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff
+      : head.length >= 12 && head.toString('ascii', 0, 4) === 'RIFF' && head.toString('ascii', 8, 12) === 'WEBP';
+  return ok ? v : '';
+}
+if (store.sponsor) store.sponsor.image = cleanSponsorImage(store.sponsor.image);
 function publicSettings() { return { notice: store.notice, icebreakers: store.icebreakers,
  supportEmail: config.supportEmail || '', reportEmail: config.reportEmail || '', contactEmail: config.contactEmail || '',
  sponsor: store.sponsor || { enabled:false } }; }
@@ -631,7 +650,7 @@ io.on('connection', (socket) => {
         enabled: !!data.sponsor.enabled, title: String(data.sponsor.title||'').slice(0,80),
         text: String(data.sponsor.text||'').slice(0,200),
         url: /^https:\/\//.test(String(data.sponsor.url||'')) ? String(data.sponsor.url).slice(0,300) : '',
-        image: /^https:\/\//.test(String(data.sponsor.image||'')) ? String(data.sponsor.image).slice(0,500) : '',
+        image: cleanSponsorImage(data.sponsor.image),
         button: String(data.sponsor.button||'').slice(0,30) };
       save(); io.emit('settings', publicSettings());
     }
