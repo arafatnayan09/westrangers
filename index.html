@@ -337,10 +337,8 @@ body.kb-anim .blob,body.kb-anim .petal,body.kb-anim .spark{animation-play-state:
 @media(min-width:980px){
 }
 
-/* phone chat header: slim top-corner strip for active count only, aligned head buttons */
-.chat-topbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;padding:7px 8px 1px;flex:none;position:relative;z-index:2}
-.chat-topbar .online-mini{height:30px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;line-height:1;vertical-align:middle}
-.chat-topbar .online-mini{padding:0 10px;border-radius:999px;font-size:11px}
+/* phone chat header: active pill in head row, right side, same height as tick/menu; no theme button in chat */
+.head-btns .online-mini{height:36px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;line-height:1;vertical-align:middle;padding:0 10px;border-radius:999px;font-size:11px;flex:none}
 html[data-theme="light"] .online-mini{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
 .chat-head{align-items:center}
 .chat-head .who{align-items:center}
@@ -350,16 +348,16 @@ html[data-theme="light"] .online-mini{backdrop-filter:blur(14px) saturate(160%);
 .chat-head #chatBack{min-width:38px}
 .chat-head .plus-btn{font-size:16px}
 @media(max-width:560px){
- .chat-topbar{padding:6px 7px 0;gap:5px}
- .chat-head{padding:6px 7px 7px;gap:6px}
- .chat-head .who{gap:6px}
- .chat-head .name{max-width:46vw;font-size:14px}
+ .chat-head{padding:6px 7px;gap:5px}
+ .chat-head .who{gap:5px}
+ .chat-head .name{max-width:26vw;font-size:14px}
+ .head-btns .online-mini{padding:0 8px;font-size:10.5px}
  .chat-head .ava{font-size:20px;display:flex;align-items:center}
  .chat-head .icon-btn,.chat-head .plus-btn{height:36px;min-width:38px;padding:0 9px}
  .head-btns{gap:5px}
 }
 @media(min-width:980px){
- .chat-topbar{display:none}
+ .head-btns .online-mini{display:none}
 }
 
 /* policy pages */
@@ -504,9 +502,6 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
  <!-- CHAT -->
  <section class="screen" id="screen-chat">
   <div id="chatCard">
-   <div class="chat-topbar">
-    <span class="online-mini" title="Active now"><span class="dot"></span> <b id="onlineCountChat">…</b> active</span>
-   </div>
    <div class="chat-head">
     <div class="who">
      <button class="icon-btn" id="chatBack" title="Back">←</button>
@@ -514,6 +509,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
      <div><div class="name" id="partnerName">Your stranger</div><div class="status" id="partnerStatus">🌍 Somewhere</div></div>
     </div>
     <div class="head-btns">
+     <span class="online-mini" title="Active now"><span class="dot"></span> <b id="onlineCountChat">…</b> active</span>
      <button class="plus-btn" id="friendReqBtn" title="Send friend request">+</button>
      <button class="icon-btn" id="chatMenuBtn" title="Menu">⋮</button>
     </div>
