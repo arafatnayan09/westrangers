@@ -17,10 +17,10 @@ html[data-theme="dark"]{
  --menu:#241640;--chip:rgba(255,255,255,.09);
 }
 html[data-theme="light"]{
- --bg1:#f3e8ff;--bg2:#ffe9f3;--bg3:#e3e9ff;--text:#241b3a;--muted:#5f5780;--faint:#8d84ad;
- --card:rgba(255,255,255,.42);--card2:rgba(255,255,255,.55);--line:rgba(124,58,237,.16);
- --input:rgba(255,255,255,.55);--bubble-them:rgba(255,255,255,.58);--shadow:0 24px 60px rgba(124,58,237,.18);
- --menu:rgba(255,255,255,.88);--chip:rgba(255,255,255,.5);
+ --bg1:#e9d5ff;--bg2:#ffd6e8;--bg3:#d7e3ff;--text:#241b3a;--muted:#554a78;--faint:#7d739e;
+ --card:rgba(255,255,255,.22);--card2:rgba(255,255,255,.34);--line:rgba(255,255,255,.68);
+ --input:rgba(255,255,255,.38);--bubble-them:rgba(255,255,255,.38);--shadow:0 24px 60px rgba(124,58,237,.24),inset 0 1px 0 rgba(255,255,255,.75);
+ --menu:rgba(255,255,255,.76);--chip:rgba(255,255,255,.30);
 }
 html,body{height:100%;margin:0}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
@@ -30,13 +30,21 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(
   linear-gradient(165deg,var(--bg1),var(--bg2) 58%,var(--bg3));
  transition:background .4s,color .3s;overflow:hidden}
 html[data-theme="light"] body{background:
-  radial-gradient(640px 320px at 88% -6%,rgba(236,72,153,.34),transparent 65%),
-  radial-gradient(760px 420px at -12% 18%,rgba(124,58,237,.32),transparent 65%),
-  linear-gradient(165deg,#f3e8ff,#ffe9f3 55%,#e3e9ff)}
+  radial-gradient(680px 360px at 88% -6%,rgba(236,72,153,.58),transparent 68%),
+  radial-gradient(820px 460px at -12% 18%,rgba(124,58,237,.55),transparent 68%),
+  radial-gradient(620px 420px at 55% 108%,rgba(59,130,246,.42),transparent 70%),
+  linear-gradient(165deg,#e9d5ff,#ffd6e8 52%,#d7e3ff)}
 .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0;animation:drift 14s ease-in-out infinite alternate}
 .blob.b1{width:340px;height:340px;background:rgba(236,72,153,.35);top:-120px;right:-80px}
 .blob.b2{width:400px;height:400px;background:rgba(124,58,237,.4);bottom:-160px;left:-120px;animation-delay:-6s}
-html[data-theme="light"] .blob{opacity:.45}
+html[data-theme="light"] .blob{opacity:.8}
+html[data-theme="light"] .blob.b1{background:rgba(236,72,153,.62)}
+html[data-theme="light"] .blob.b2{background:rgba(124,58,237,.62)}
+/* v21 light frosted glass: petals/blobs show blurred through panels */
+html[data-theme="light"] .petal{opacity:.95;font-size:calc(var(--petal-size,16px)*1.55);filter:saturate(1.7) drop-shadow(0 2px 5px rgba(219,39,119,.45))}
+html[data-theme="light"] .card,html[data-theme="light"] .feat,html[data-theme="light"] #chatCard{backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%)}
+html[data-theme="light"] .pill,html[data-theme="light"] .icon-btn,html[data-theme="light"] .sys{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+html[data-theme="light"] .sheet,html[data-theme="light"] .menu-pop,html[data-theme="light"] .react-bar,html[data-theme="light"] .toast{backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,50px) scale(1.12)}}
 .petal{position:fixed;top:-4vh;z-index:0;pointer-events:none;opacity:.55;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(112vh) rotate(320deg)}}
@@ -306,6 +314,26 @@ body.kb-anim .blob,body.kb-anim .petal,body.kb-anim .spark{animation-play-state:
  body[data-screen="chat"] .logo small{font-size:7.5px}
  body[data-screen="chat"] .online-mini{display:none}
 }
+
+/* v21 chat header: active count + theme toggle (phone/tablet; desktop uses brand header) */
+.online-mini{display:inline-flex;align-items:center;gap:4px}
+.chat-head .who{flex:1}
+.head-btns{align-items:center}
+#themeBtnChat{line-height:1}
+@media(max-width:560px){
+ .chat-head{padding:5px 6px;gap:4px}
+ .chat-head .who{gap:5px}
+ .chat-head .name{max-width:24vw;font-size:13.5px}
+ .chat-head .ava{font-size:18px}
+ .chat-head .icon-btn{min-width:28px;padding:3px 5px}
+ .plus-btn{min-width:28px;padding:3px 7px}
+ .head-btns{gap:3px}
+ .online-mini{display:inline-flex;font-size:10px;padding:3px 6px}
+ .online-mini .dot{width:7px;height:7px}
+}
+@media(min-width:980px){
+ body[data-screen="chat"] #themeBtnChat{display:none}
+}
 </style>
 </head>
 <body>
@@ -424,7 +452,8 @@ body.kb-anim .blob,body.kb-anim .petal,body.kb-anim .spark{animation-play-state:
      <div><div class="name" id="partnerName">Your stranger</div><div class="status" id="partnerStatus"><span style="color:#34d399">●</span> online</div></div>
     </div>
     <div class="head-btns">
-     <span class="online-mini"><span class="dot"></span> <b id="onlineCountChat">…</b></span>
+     <span class="online-mini" title="Active now"><span class="dot"></span> <b id="onlineCountChat">…</b> active</span>
+     <button class="icon-btn" id="themeBtnChat" title="Dark / light mode" aria-label="Toggle dark or light mode">☀️</button>
      <button class="plus-btn" id="friendReqBtn" title="Send friend request">+</button>
      <button class="icon-btn" id="chatMenuBtn" title="Menu">⋮</button>
     </div>
@@ -632,12 +661,14 @@ function scheduleDraftCheck(){clearTimeout(draftCheckTimer);
 
 // petals
 for(let i=0;i<10;i++){const p=document.createElement('div');p.className='petal';p.textContent='🌸';
- p.style.left=(Math.random()*100)+'vw';p.style.fontSize=(11+Math.random()*10)+'px';
+ p.style.left=(Math.random()*100)+'vw';const ps=(13+Math.random()*11);p.style.fontSize=ps+'px';p.style.setProperty('--petal-size',ps+'px');
  p.style.animationDuration=(13+Math.random()*14)+'s';p.style.animationDelay=(-Math.random()*16)+'s';document.body.appendChild(p)}
 
-function applyTheme(){document.documentElement.dataset.theme=theme;$('themeBtn').textContent=theme==='dark'?'☀️':'🌙';store.set('sb-theme',theme)}
+function applyTheme(){document.documentElement.dataset.theme=theme;const ic=theme==='dark'?'☀️':'🌙';$('themeBtn').textContent=ic;const tc=$('themeBtnChat');if(tc)tc.textContent=ic;store.set('sb-theme',theme)}
 applyTheme();
-$('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme()};
+function toggleTheme(){theme=theme==='dark'?'light':'dark';applyTheme()}
+$('themeBtn').onclick=toggleTheme;
+$('themeBtnChat').onclick=toggleTheme;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 function beep(){if(!soundOn)return;try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());
  const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.06,c.currentTime);
