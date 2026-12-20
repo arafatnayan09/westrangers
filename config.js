@@ -23,4 +23,13 @@ module.exports = {
   // FUTURE / PREMIUM: set REDIS_URL and enable the socket.io Redis
   // adapter in server.js where marked, to scale to multiple instances.
   redisUrl: process.env.REDIS_URL || '',
+
+  // Permanent storage (free Neon/Supabase Postgres). Set DATABASE_URL
+  // on Render; without it data.json file fallback is used.
+  databaseUrl: process.env.DATABASE_URL || '',
+
+  // Optional Cloudflare Turnstile (free). Set BOTH keys on Render to
+  // enable; without them the built-in human check is used.
+  turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
+  turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
 };

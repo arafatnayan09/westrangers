@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { Server } = require('socket.io');
 const config = require('./config');
 
@@ -13,11 +14,43 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 1e6 });
 
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes','/admin'].forEach(r=>app.get(r,(req,res)=>res.sendFile(path.join(__dirname,'index.html'))));
-app.get('/logo.png',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+// gzip compression + cache headers (no extra dependency)
+app.use((req,res,next)=>{
+  res.set('X-Content-Type-Options','nosniff');
+  res.set('Referrer-Policy','strict-origin-when-cross-origin');
+  res.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  const origSend=res.send.bind(res);
+  res.send=(body)=>{
+    try{
+      const type=String(res.get('Content-Type')||'');
+      if(req.method==='GET' && /gzip/.test(req.headers['accept-encoding']||'') &&
+         (typeof body==='string'||Buffer.isBuffer(body)) && Buffer.byteLength(body)>1024 &&
+         /(text|javascript|json|xml|manifest)/.test(type)){
+        res.set('Content-Encoding','gzip'); res.set('Vary','Accept-Encoding');
+        return origSend(zlib.gzipSync(body));
+      }
+    }catch(e){}
+    return origSend(body);
+  };
+  next();
+});
+const sendIndex=(req,res)=>{res.set('Cache-Control','no-cache');res.type('text/html');res.send(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'))};
+app.get('/', sendIndex);
+app.get('/manifest.webmanifest',(req,res)=>{res.set('Cache-Control','public, max-age=86400');
+ res.type('application/manifest+json').send(JSON.stringify({name:'WeStrangers',short_name:'WeStrangers',
+ description:'Anonymous chat with random strangers online',start_url:'/',scope:'/',display:'standalone',
+ background_color:'#0b1220',theme_color:'#0b1220',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}))});
+app.get('/sw.js',(req,res)=>{res.set('Cache-Control','no-cache');res.type('application/javascript').send(
+ "const C='westangers-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/logo.png','/manifest.webmanifest'])).then(()=>self.skipWaiting()))});"+
+ "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});"+
+ "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});"+
+ "self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus'in c)return c.focus()}return clients.openWindow('/')}))});")});
+['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes','/admin'].forEach(r=>app.get(r,sendIndex));
+app.get('/logo.png',(req,res)=>{res.set('Cache-Control','public, max-age=604800, immutable');res.sendFile(path.join(__dirname,'logo.png'))});
 app.get('/favicon.ico',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
-app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
+app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount, storage: dbReady?'database':'file' }));
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send([
     '# WeStrangers',
@@ -49,18 +82,34 @@ const DEFAULT_ICEBREAKERS = [
 let store = {
   reports: [], feedback: [], bans: {}, strikes: {}, blocks: {},
   protectedDetails: [], appeals: [], helpReports: [], dangerAlerts: [], warnings: {},
-  offlineMessages: {}, friendLinks: {},
+  offlineMessages: {}, friendLinks: {}, friendClaims: {}, identitySecrets: {}, softSignals: {},
   bannedWords: [...DEFAULT_BANNED], icebreakers: [...DEFAULT_ICEBREAKERS],
   notice: '', autoBanThreshold: 5,
   sponsor: { enabled: false, title: '', text: '', url: '', image: '', button: '' },
   stats: { chats: 0, messages: 0, ratings: 0, ratingSum: 0, blocked: 0, bans: 0, appeals: 0 },
 };
+function mergeStore(loaded){ if(loaded&&typeof loaded==='object')
+  store = { ...store, ...loaded, stats: { ...store.stats, ...(loaded.stats || {}) } }; }
 try {
-  if (fs.existsSync(DATA_FILE)) {
-    const loaded = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    store = { ...store, ...loaded, stats: { ...store.stats, ...(loaded.stats || {}) } };
-  }
+  if (fs.existsSync(DATA_FILE)) mergeStore(JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')));
 } catch (e) { console.log('data.json load skipped:', e.message); }
+// Permanent storage: set DATABASE_URL (free Neon/Supabase Postgres) on
+// Render and reports/bans/settings/offline messages survive restarts.
+// Without it the file fallback above is used (free Render = temporary).
+let dbPool=null, dbReady=false;
+async function initDb(){
+  if(!config.databaseUrl) return;
+  try{
+    const { Pool } = require('pg');
+    dbPool=new Pool({connectionString:config.databaseUrl,
+      ssl:/localhost|127\.0\.0\.1/.test(config.databaseUrl)?false:{rejectUnauthorized:false},max:3});
+    await dbPool.query('CREATE TABLE IF NOT EXISTS westangers_store (id INT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMPTZ DEFAULT now())');
+    const r=await dbPool.query('SELECT data FROM westangers_store WHERE id=1');
+    if(r.rows[0]) mergeStore(r.rows[0].data);
+    dbReady=true; console.log('WeStrangers storage: database');
+    save();
+  }catch(e){ console.log('DATABASE_URL set but DB unavailable, using file:',e.message); dbPool=null; }
+}
 // Offline friend messages: friends only (mutual friend link, see below),
 // stored until the friend next opens WeStrangers, then deleted on ack.
 // Hard limits + 7-day expiry keep the queue small and private by default.
@@ -69,6 +118,9 @@ const OFFLINE_MAX_PER_RECIPIENT = 50;
 const OFFLINE_MAX_PER_PAIR = 20;
 if (!store.offlineMessages || typeof store.offlineMessages !== 'object') store.offlineMessages = {};
 if (!store.friendLinks || typeof store.friendLinks !== 'object') store.friendLinks = {};
+if (!store.friendClaims || typeof store.friendClaims !== 'object') store.friendClaims = {};
+if (!store.identitySecrets || typeof store.identitySecrets !== 'object') store.identitySecrets = {};
+if (!store.softSignals || typeof store.softSignals !== 'object') store.softSignals = {};
 function pruneOffline() {
   const now = Date.now(); let changed = false;
   for (const [to, list] of Object.entries(store.offlineMessages)) {
@@ -89,7 +141,22 @@ function linkFriends(a, b) {
     if (!store.friendLinks[x].includes(y)) store.friendLinks[x] = [...store.friendLinks[x], y].slice(-100);
   });
 }
+function rebuildFriendLinks(identity){
+  // A claimed friend only becomes a verified link when BOTH sides claim
+  // each other (or linkFriends created it after an accepted request).
+  // One client can no longer overwrite another person's friend list.
+  const claimed=store.friendClaims[identity]||[];
+  const verified=claimed.filter(fid=>(store.friendClaims[fid]||[]).includes(identity)||
+    ((store.friendLinks[identity]||[]).includes(fid)&&(store.friendLinks[fid]||[]).includes(identity)));
+  store.friendLinks[identity]=[...new Set(verified)].slice(0,100);
+  verified.forEach(fid=>{
+    if(!Array.isArray(store.friendLinks[fid]))store.friendLinks[fid]=[];
+    if(!store.friendLinks[fid].includes(identity))store.friendLinks[fid]=[...store.friendLinks[fid],identity].slice(-100);
+  });
+}
 function unlinkFriends(a, b) {
+  if (Array.isArray(store.friendClaims[a])) store.friendClaims[a]=store.friendClaims[a].filter(x=>x!==b);
+  if (Array.isArray(store.friendClaims[b])) store.friendClaims[b]=store.friendClaims[b].filter(x=>x!==a);
   if (Array.isArray(store.friendLinks[a])) store.friendLinks[a] = store.friendLinks[a].filter(x => x !== b);
   if (Array.isArray(store.friendLinks[b])) store.friendLinks[b] = store.friendLinks[b].filter(x => x !== a);
   // Removing a friend also drops anything still queued between the pair.
@@ -102,8 +169,11 @@ pruneOffline();
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
+  saveTimer = setTimeout(async () => {
     try { fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 1)); } catch (e) {}
+    if(dbPool&&dbReady){ try{
+      await dbPool.query('INSERT INTO westangers_store(id,data) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET data=$1,updated_at=now()',[JSON.stringify(store)]);
+    }catch(e){ console.log('db save failed:',e.message); } }
   }, 400);
 }
 
@@ -176,9 +246,19 @@ function countryFromHint(hint) {
   return null;
 }
 
+function squashWord(t){return String(t||'').toLowerCase()
+  .replace(/[@4]/g,'a').replace(/0/g,'o').replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/5/g,'s').replace(/7/g,'t')
+  .replace(/[^a-z\u0980-\u09FF]/g,'').replace(/(.)\1{2,}/g,'$1$1')}
 function bannedWordIn(text) {
   const low = ' ' + text.toLowerCase().replace(/[^a-z\u0980-\u09FF ]/g, ' ') + ' ';
-  return store.bannedWords.find(w => w && low.includes(' ' + w.toLowerCase().trim() + ' ')) || null;
+  const squashed = squashWord(text); // catches f.u.c.k / f u c k / fuuuck
+  return store.bannedWords.find(w => {
+    if(!w) return false;
+    const word=w.toLowerCase().trim();
+    if(low.includes(' ' + word + ' ')) return true;
+    const sw=squashWord(word);
+    return sw.length>=3 && squashed.includes(sw);
+  }) || null;
 }
 function normDetail(t){return String(t||'').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g,'')}
 function protectedHit(text){const n=normDetail(text);if(n.length<4)return null;
@@ -203,8 +283,17 @@ function makeBan(id,reason,auto){if(store.bans[id])return store.bans[id];
   store.offlineMessages[to]=(store.offlineMessages[to]||[]).filter(m=>m.from!==id);
  delete store.offlineMessages[id];
  store.bans[id]={at:Date.now(),reason,auto:!!auto,banId:'BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase()};
+ const sig=identitySignals.get(id); // soft-ban signal: same IP/device returning = quiet zone
+ if(sig){[sig.ip,sig.device].filter(Boolean).forEach(k=>store.softSignals[k]={at:Date.now(),until:Date.now()+30*24*3600*1000})}
+ pruneSoftSignals();
  store.stats.bans=(store.stats.bans||0)+1;save();return store.bans[id]}
-function quietZone(id){return (store.strikes[id]||0)>=3}
+const identitySignals=new Map();
+function hashSig(v){return v?crypto.createHash('sha256').update(String(v)).digest('hex').slice(0,32):''}
+function pruneSoftSignals(){const now=Date.now();
+ for(const k of Object.keys(store.softSignals||{})) if(!store.softSignals[k]||store.softSignals[k].until<now) delete store.softSignals[k];}
+function softFlagged(socket){const sig=socket&&socket.data&&socket.data.signals; if(!sig)return false; pruneSoftSignals();
+ return !!((sig.ip&&store.softSignals[sig.ip])||(sig.device&&store.softSignals[sig.device]));}
+function quietZone(id,socket){return (store.strikes[id]||0)>=3||softFlagged(socket)}
 function isBanned(id) { return !!(id && store.bans[id]); }
 function addStrike(id, why) {
   if (!id) return false;
@@ -233,7 +322,10 @@ const pendingInvites = new Map();
 const recentPairBlocks = new Set();
 
 function onlineCount() { return io.engine.clientsCount; }
-function broadcastOnline() { io.emit('online', onlineCount()); }
+let onlineTimer=null,lastOnlineSent=-1;
+function broadcastOnline(){ if(onlineTimer)return;
+  onlineTimer=setTimeout(()=>{onlineTimer=null;const n=onlineCount();
+    if(n!==lastOnlineSent){lastOnlineSent=n;io.emit('online',n)}},5000); }
 // Sponsor image: https URL, or an uploaded data URL (admin file picker,
 // client-resized). Caps keep every visitor's settings payload light.
 const SPONSOR_IMG_MAX_CHARS = 262144; // ~196 KB decoded
@@ -255,7 +347,7 @@ function cleanSponsorImage(v) {
 if (store.sponsor) store.sponsor.image = cleanSponsorImage(store.sponsor.image);
 function publicSettings() { return { notice: store.notice, icebreakers: store.icebreakers,
  supportEmail: config.supportEmail || '', reportEmail: config.reportEmail || '', contactEmail: config.contactEmail || '',
- sponsor: store.sponsor || { enabled:false } }; }
+ turnstileSiteKey: config.turnstileSiteKey || '', sponsor: store.sponsor || { enabled:false } }; }
 function transparencyData(){return {chats:store.stats.chats,messages:store.stats.messages,
  reports:store.reports.length,blocked:store.stats.blocked||0,bans:store.stats.bans||Object.keys(store.bans).length,
  activeBans:Object.keys(store.bans).length,appeals:(store.appeals||[]).length,
@@ -298,24 +390,27 @@ function kickIdentity(identity, msg) {
   const set = socketsByIdentity.get(identity);
   if (set) set.forEach(s => { endPair(s, 'banned'); s.emit('banned', banPayload(identity, msg)); });
 }
-function compatible(a, b) {
+function compatible(a, b, relax) {
+  relax=relax||0;
   if (a.identity === b.identity) return false;
-  if (a.scope === 'bd' && b.scope !== 'bd') return false;
-  if (b.scope === 'bd' && a.scope !== 'bd') return false;
+  if (relax<2) {
+    if (a.scope === 'bd' && b.scope !== 'bd') return false;
+    if (b.scope === 'bd' && a.scope !== 'bd') return false;
+  }
   const pa = a.profile, pb = b.profile;
   if (pa.looking !== 'anyone' && pa.looking !== pb.gender) return false;
   if (pb.looking !== 'anyone' && pb.looking !== pa.gender) return false;
-  if (pa.language !== 'both' && pb.language !== 'both' && pa.language !== pb.language) return false;
+  if (relax<1 && pa.language !== 'both' && pb.language !== 'both' && pa.language !== pb.language) return false;
   const key = [a.identity, b.identity].sort().join('|');
   if (recentPairBlocks.has(key)) return false;
   if ((store.blocks[a.identity] || []).includes(b.identity)) return false;
   if ((store.blocks[b.identity] || []).includes(a.identity)) return false;
-  if (quietZone(a.identity) !== quietZone(b.identity)) return false; // quiet zone: flagged only match flagged
+  if (quietZone(a.identity,a.socket) !== quietZone(b.identity,b.socket)) return false; // quiet zone: flagged only match flagged
   return true;
 }
 function startPair(sockA, sockB, extra) {
   const pid = crypto.randomUUID();
-  pairs.set(pid, { members: [sockA, sockB], counts: {}, talkAgain: new Set(), friendOffered: false, friend: !!(extra && extra.friend) });
+  pairs.set(pid, { members: [sockA, sockB], counts: {}, history: [], talkAgain: new Set(), friendOffered: false, friend: !!(extra && extra.friend) });
   pairOf.set(sockA.id, pid); pairOf.set(sockB.id, pid);
   store.stats.chats++; save();
   const shared = (extra && extra.shared) || [];
@@ -330,18 +425,21 @@ function startPair(sockA, sockB, extra) {
   });
   return pid;
 }
-function tryMatch(entry) {
+function relaxLevel(entry){const waited=Date.now()-(entry.since||Date.now());
+  return waited>45000?2:waited>20000?1:0}
+function tryMatch(entry, alreadyQueued) {
   let best = null, bestScore = -1;
+  const relax=Math.max(relaxLevel(entry),0);
   for (const q of queue) {
     if (q.socket.id === entry.socket.id) continue;
     if (!q.socket.connected || pairOf.has(q.socket.id)) continue;
-    if (!compatible(entry, q)) continue;
+    if (!compatible(entry, q, Math.max(relax,relaxLevel(q)))) continue;
     const shared = entry.interests.filter(i => q.interests.includes(i));
     const score = shared.length * 10 + (entry.scope === q.scope ? 1 : 0);
     if (score > bestScore) { bestScore = score; best = { q, shared }; }
   }
-  if (!best) { queue.push(entry); return false; }
-  queue = queue.filter(q => q.socket.id !== best.q.socket.id);
+  if (!best) { if(!alreadyQueued) queue.push(entry); return false; }
+  queue = queue.filter(q => q.socket.id !== best.q.socket.id && q.socket.id !== entry.socket.id);
   startPair(entry.socket, best.q.socket, { shared: best.shared, scope: entry.scope });
   return true;
 }
@@ -363,7 +461,41 @@ function adminData() {
   };
 }
 
+// Waiting a while? Gradually relax language (20s) then scope (45s) —
+// gender preference, blocks and quiet zone are never relaxed.
+setInterval(()=>{
+  queue=queue.filter(q=>q.socket.connected&&!pairOf.has(q.socket.id));
+  for(const entry of [...queue]){
+    if(pairOf.has(entry.socket.id)) continue;
+    const lvl=relaxLevel(entry);
+    if(lvl>0 && entry.relaxNotified!==lvl){entry.relaxNotified=lvl;
+      entry.socket.emit('waiting-relaxed',{level:lvl,online:onlineCount()});}
+    if(lvl>0) tryMatch(entry,true);
+  }
+},5000);
+// IP rate limits (connections / hello / find)
+const ipHits=new Map();
+function ipOf(socket){const h=socket.handshake.headers||{};
+  return String(h['x-forwarded-for']||socket.handshake.address||'').split(',')[0].trim()||'unknown'}
+function ipRate(socket,kind,limit,windowMs){
+  const key=kind+':'+hashSig(ipOf(socket)); const now=Date.now();
+  const arr=(ipHits.get(key)||[]).filter(t=>now-t<windowMs);
+  arr.push(now); ipHits.set(key,arr);
+  if(ipHits.size>5000){for(const [k,v] of ipHits) if(!v.length||now-v[v.length-1]>3600000) ipHits.delete(k);}
+  return arr.length<=limit;
+}
+const adminAttempts=new Map();
+async function verifyTurnstile(token,ip){
+  if(!config.turnstileSecret) return true;
+  if(!token) return false;
+  try{
+    const body=new URLSearchParams({secret:config.turnstileSecret,response:String(token).slice(0,2048),remoteip:ip||''});
+    const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body});
+    const j=await r.json(); return !!j.success;
+  }catch(e){ return false; }
+}
 io.on('connection', (socket) => {
+  if(!ipRate(socket,'conn',60,60000)){socket.emit('rate-limited');socket.disconnect(true);return}
   socket.data.identity = null;
   socket.data.country = countryFromHeaders(socket.handshake.headers);
   socket.data.profile = cleanProfile({});
@@ -372,8 +504,20 @@ io.on('connection', (socket) => {
 
   socket.on('hello', (data) => {
     data = data || {};
+    if(!ipRate(socket,'hello',30,60000)){socket.emit('rate-limited');return}
     const identity = String(data.identity || '').slice(0, 80);
     if (!identity) return;
+    // Public ID + secret token: partners only ever see the public ID.
+    // First hello binds sha256(secret); later hellos must match it, so
+    // knowing someone's public ID is not enough to impersonate them.
+    const secret=String(data.secret||'');
+    if(secret.length<16){socket.emit('identity-error',{message:'Please refresh WeStrangers to update your secure identity.'});return}
+    const secretHash=crypto.createHash('sha256').update(secret).digest('hex');
+    if(store.identitySecrets[identity] && store.identitySecrets[identity]!==secretHash){
+      socket.emit('identity-error',{message:'This identity is protected by a secret code. Restore your backup code, or clear site data to start fresh.'});return}
+    if(!store.identitySecrets[identity]){store.identitySecrets[identity]=secretHash;save()}
+    socket.data.signals={ip:hashSig(ipOf(socket)),device:hashSig(String(data.device||'').slice(0,200))};
+    identitySignals.set(identity,socket.data.signals);
     if (isBanned(identity)) { socket.emit('banned', banPayload(identity)); return; }
     socket.data.identity = identity;
     if (!socket.data.country) socket.data.country = countryFromHint(data.hint);
@@ -389,7 +533,8 @@ io.on('connection', (socket) => {
     // Friendships live in each browser; the server only remembers each
     // side's claimed list so an offline message can require BOTH sides
     // to list each other (friends only, never arbitrary identities).
-    store.friendLinks[identity] = claimedFriends; save();
+    store.friendClaims[identity] = claimedFriends;
+    rebuildFriendLinks(identity); save();
     const friendsOnline = (data.friends || []).filter(fid => {
       const s = socketsByIdentity.get(fid); return s && s.size > 0;
     });
@@ -403,7 +548,13 @@ io.on('connection', (socket) => {
 
   socket.on('profile', (p) => { socket.data.profile = cleanProfile(p); });
 
-  socket.on('find', (data) => {
+  socket.on('find', async (data) => {
+    if(!ipRate(socket,'find',20,60000)){socket.emit('rate-limited');return}
+    if(config.turnstileSecret && !socket.data.turnstileOk){
+      const ok=await verifyTurnstile(data&&data.turnstile,ipOf(socket));
+      if(!ok){socket.emit('captcha',{a:socket.data.captchaA,b:socket.data.captchaB,turnstile:true});return}
+      socket.data.turnstileOk=true;
+    }
     if (!socket.data.identity) return;
     if (!socket.data.captchaOk) {
       const ans = Number(data && data.captcha);
@@ -413,14 +564,14 @@ io.on('connection', (socket) => {
       }
       socket.data.captchaOk = true;
     }
-    if (isBanned(socket.data.identity)) { socket.emit('banned', banPayload(identity)); return; }
+    if (isBanned(socket.data.identity)) { socket.emit('banned', banPayload(socket.data.identity)); return; }
     if (data && data.profile) socket.data.profile = cleanProfile(data.profile);
     endPair(socket, 'next');
     queue = queue.filter(q => q.socket.id !== socket.id);
     const entry = {
       socket, identity: socket.data.identity, profile: socket.data.profile,
       scope: data && data.scope === 'world' ? 'world' : 'bd',
-      interests: Array.isArray(data && data.interests) ? data.interests.slice(0, 6).map(String) : [],
+      interests: Array.isArray(data && data.interests) ? data.interests.slice(0, 6).map(String) : [], since: Date.now(), relaxNotified: 0,
     };
     socket.data.scope = entry.scope; socket.data.interests = entry.interests;
     if (!tryMatch(entry)) socket.emit('waiting', { online: onlineCount() });
@@ -469,6 +620,9 @@ io.on('connection', (socket) => {
       text, at: now,
       replyTo: data.replyTo ? { id: String(data.replyTo.id).slice(0, 60), text: String(data.replyTo.text || '').slice(0, 140), mine: !!data.replyTo.mine } : null,
     };
+    { const pr=pairs.get(pairOf.get(socket.id));
+      if(pr){pr.history.push({from:socket.data.profile.nickname,text:text.slice(0,300),at:now,mineId:socket.data.identity});
+        pr.history=pr.history.slice(-12);} }
     partner.emit('message', msg);
     socket.emit('message-ack', { id: msg.id });
     const low = text.toLowerCase();
@@ -548,10 +702,14 @@ io.on('connection', (socket) => {
     if (!reportedId) return;
     const reasons = ['Spam, ads or selling', 'Bot or AI', 'Abuse or harassment', 'Underage or unsafe', 'Sexual content', 'Other'];
     const reason = reasons.includes(data && data.reason) ? data.reason : 'Other';
+    const pairCtx=pairs.get(pairOf.get(socket.id));
     store.reports.push({
       id: crypto.randomUUID(), at: Date.now(),
       reporter: socket.data.identity, reported: reportedId,
       reportedName: partner ? partner.data.profile.nickname : '', reason,
+      // Last messages of THIS chat only, so admin can judge the report.
+      // Disclosed in Privacy/Terms; unreported chats are never stored.
+      context: pairCtx ? pairCtx.history.slice(-10).map(m=>({from:m.from,text:m.text,at:m.at})) : [],
     });
     if (store.reports.length > 1000) store.reports = store.reports.slice(-1000);
     save();
@@ -753,10 +911,22 @@ io.on('connection', (socket) => {
   });
 
   socket.on('admin-login', (data) => {
-    if (data && String(data.password || '') === config.adminPassword) {
+    const key=hashSig(ipOf(socket)); const now=Date.now();
+    const rec=adminAttempts.get(key)||{fails:0,lockedUntil:0};
+    if(rec.lockedUntil>now){socket.emit('admin-denied',{locked:true,minutes:Math.ceil((rec.lockedUntil-now)/60000)});return}
+    const given=Buffer.from(String((data&&data.password)||''));
+    const expected=Buffer.from(String(config.adminPassword||''));
+    const ok=given.length===expected.length && crypto.timingSafeEqual(given,expected);
+    if (ok) {
+      adminAttempts.delete(key);
       socket.data.isAdmin = true;
       socket.emit('admin-ok', adminData());
-    } else socket.emit('admin-denied');
+    } else {
+      rec.fails=(rec.fails||0)+1;
+      if(rec.fails>=5){rec.lockedUntil=now+15*60000;rec.fails=0}
+      adminAttempts.set(key,rec);
+      socket.emit('admin-denied',{locked:rec.lockedUntil>now,minutes:rec.lockedUntil>now?15:0});
+    }
   });
   socket.on('admin-logout', () => { socket.data.isAdmin = false; });
   socket.on('admin-action', (data) => {
@@ -808,4 +978,4 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(config.port, () => console.log('WeStrangers listening on port ' + config.port));
+initDb().finally(()=>server.listen(config.port, () => console.log('WeStrangers listening on port ' + config.port)));

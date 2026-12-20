@@ -14,6 +14,10 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
 <meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WeStrangers">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WeStrangers">
 <meta property="og:locale" content="en_US">
@@ -647,6 +651,8 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="top-right">
    <span class="pill"><span class="dot"></span> <b id="onlineCount">…</b> online</span>
    <button class="icon-btn" id="friendsTopBtn" title="Friends">👥 <span id="friendsCount">0</span></button>
+   <button class="icon-btn" id="installBtn" title="Install app" style="display:none">📲</button>
+   <button class="icon-btn" id="notifyBtn" title="Notifications">🔔</button>
    <button class="icon-btn" id="themeBtn" title="Theme">☀️</button>
   </div>
  </header>
@@ -728,7 +734,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <div class="card" style="margin-top:14px"><b style="font-size:16.5px">🤖 Quick human check</b>
     <div style="color:var(--muted);font-size:13px;margin:5px 0 11px">Bots are not welcome here. Solve this tiny sum once:</div>
     <div style="display:flex;gap:10px;align-items:center"><b id="captchaQ" style="font-size:20px;white-space:nowrap">… + … =</b>
-    <input type="text" id="captchaInput" inputmode="numeric" maxlength="3" placeholder="Answer" autocomplete="off" style="max-width:140px"></div></div>
+    <input type="text" id="captchaInput" inputmode="numeric" maxlength="3" placeholder="Answer" autocomplete="off" style="max-width:140px"></div><div id="turnstileBox" style="margin-top:10px"></div></div>
    <button class="big-btn" id="pairBtn" disabled>Pair me up</button>
    <div class="footer-links"><a data-policy="respect">Respect</a>·<a data-policy="terms">Terms</a>·<a data-policy="privacy">Privacy</a>·<a data-policy="safety">Safety</a>·<a data-policy="feedback">Feedback</a></div>
   </div>
@@ -858,7 +864,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="card policy-hero"><div class="policy-kicker">🔒 Privacy</div><h2>Anonymous by design,<br><span class="grad-text">honest by promise</span></h2>
    <p>Last updated: 20 December 2026. WeStrangers keeps as little as possible. No accounts, no ad networks, no tracking cookies, no outside analytics — and we never sell or share your data.</p></div>
   <div class="card policy-card"><h3>In short</h3><ul>
-   <li><b>Nobody reads your chats.</b> Only you and your stranger see them. The exception: if a chat is reported, the report details go to the admin for review.</li>
+   <li><b>Nobody reads your chats.</b> Only you and your stranger see them. The exception: if a chat is reported, the report and the last few messages of that chat go to the admin for review, so the report can be judged fairly. Unreported chats are never stored.</li>
    <li><b>Chats are not stored.</b> Messages pass through the server to the other person and are gone when the chat ends. Saving a chat downloads it to your own device only. The one exception: a message you leave for an offline friend waits on the server until they next open WeStrangers (7 days at most), then it is deleted from the server.</li>
    <li><b>No account, no name, no phone, no email.</b> We never ask who you are.</li>
    <li><b>Only your country is shown</b> to your stranger (from your timezone or network region) — never your city or IP address.</li></ul></div>
@@ -866,14 +872,14 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="card policy-card"><h3>Safety checks</h3><ul>
    <li><b>Banned words:</b> while you type, a draft check asks the server only “is this allowed?” — drafts are not stored or logged.</li>
    <li><b>Self-harm words:</b> a private popup only you can see suggests calling <b>999</b>. Your message still sends, and the popup is never shown to your stranger.</li>
-   <li><b>Reports &amp; bans:</b> the admin sees report reasons, nicknames and identity codes so rule-breakers can be banned.</li>
+   <li><b>Reports &amp; bans:</b> the admin sees the report reason, nicknames, public identity codes and the last few messages of the reported chat so rule-breakers can be banned. Your secret identity token is never shown to anyone.</li>
    <li><b>Feedback:</b> messages you send us, plus any contact detail you choose to add, are stored for the admin to read.</li>
    <li><b>Protected details:</b> a number or account you ask us to protect is stored only so sharing it can be blocked. It is never shown to strangers.</li>
    <li><b>Danger alerts:</b> a message that looks like a serious threat is saved for the admin, even without a report.</li>
    <li><b>Offline friend messages:</b> stored on the server only until your friend next opens WeStrangers and their device confirms receipt — then deleted. Undelivered messages are deleted after 7 days. Nobody reads them; they are never shown to anyone but your friend.</li>
    <li><b>Sponsor cards:</b> if a card marked “Sponsored” ever appears, it does not track you and the sponsor learns nothing about you.</li>
    <li><b>Saved chats</b> download to your own device only. We cannot see or delete your copy — keep it private.</li></ul></div>
-  <div class="card policy-card"><h3>Honest note about storage</h3><p>WeStrangers currently runs on a free hosting tier with temporary storage. Reports, bans, feedback, settings and undelivered offline friend messages are kept while the server runs, but may reset when it restarts or is redeployed. When WeStrangers moves to permanent storage, this page will say so.</p>
+  <div class="card policy-card"><h3>Honest note about storage</h3><p>WeStrangers currently runs on a free hosting tier with temporary storage. Reports, bans, feedback, settings and undelivered offline friend messages are kept in permanent storage when the site database is configured; on a free temporary tier they may reset when the server restarts or is redeployed.</p>
    <p>Questions? Use the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
@@ -1010,6 +1016,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
+  <div class="card policy-card"><h3>20 December 2026 — Safer &amp; faster</h3><p>Your public ID and secret code are now separate, so nobody can pretend to be you. WeStrangers can be installed like an app, notifications can tell you when a friend comes online or messages you, waiting matches gradually widen, and reports include the last few messages for fair review.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Offline friend messages</h3><p>Friend offline? Tap 💌 Message beside their name — your message waits safely and reaches them when they next open WeStrangers. Unread messages show as a badge in your friends list.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Humans only</h3><p>No bot or practice chat — every chat is with a real person. The interest box now appears only when you share an interest.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — New name: WeStrangers</h3><p>Same place, same people, new name. WeStrangers it is — everything else works exactly as before.</p></div>
@@ -1246,6 +1253,12 @@ const store={
 // identity (no signup)
 let identity=store.get('sb-identity',null);
 if(!identity){identity='sb-'+([...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''));store.set('sb-identity',identity)}
+// Secret token: never shown to partners. Public ID above is what friends see.
+let identitySecret=store.get('sb-secret',null);
+if(!identitySecret){identitySecret=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('sb-secret',identitySecret)}
+function deviceSignal(){try{return [navigator.userAgent,screen.width+'x'+screen.height,
+ Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||''].join('|')}catch(e){return ''}}
+function backupCode(){return identity+'.'+identitySecret}
 let profile=store.get('sb-profile',{nickname:'',avatar:'🦊',gender:'boy',looking:'anyone',language:'both'});
 let friends=store.get('sb-friends',[]); // {identity,nickname,avatar,last,ts}
 let friendsOnline=new Set();
@@ -1478,12 +1491,16 @@ function removeFriend(f){friends=friends.filter(x=>x.identity!==f.identity);save
  if(partner&&partner.identity===f.identity){partnerIsFriend=false;updateFriendBtn()}
  socket.emit('friend-remove',{to:f.identity});
  toast(f.nickname+' removed from friends')}
-function openBackup(){$('myCode').textContent=identity;openSheet('backupSheet')}
+function openBackup(){$('myCode').textContent=backupCode();openSheet('backupSheet')}
 $('backupLink').onclick=openBackup;
-$('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(identity);toast('Backup code copied ✓')};
+$('copyCode').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(backupCode());toast('Backup code copied ✓ Keep it secret')};
 $('restoreBtn').onclick=()=>{const v=$('restoreInput').value.trim();
- if(!/^sb-[a-z0-9-]{8,}$/i.test(v)){toast('That code does not look right');return}
- identity=v;store.set('sb-identity',identity);closeSheets();toast('Restored! Reloading…');setTimeout(()=>location.reload(),700)};
+ const m=v.match(/^(sb-[a-z0-9-]{8,})\.([a-f0-9]{32,})$/i);
+ if(m){identity=m[1];identitySecret=m[2];store.set('sb-identity',identity);store.set('sb-secret',identitySecret)}
+ else if(/^sb-[a-z0-9-]{8,}$/i.test(v)){identity=v;store.set('sb-identity',identity);
+  identitySecret=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join('');store.set('sb-secret',identitySecret)}
+ else{toast('That code does not look right');return}
+ closeSheets();toast('Restored! Reloading…');setTimeout(()=>location.reload(),700)};
 
 // info pages
 const PAGES={
@@ -1539,6 +1556,25 @@ $('fbSend').onclick=()=>{const msg=$('fbMessage').value.trim();
  socket.emit('feedback',{category:fbCategory,message:msg,contact:$('fbContact').value.trim()});
  $('fbSend').disabled=true;$('fbSend').textContent='Sending…'};
 
+// ---------- PWA install + notifications ----------
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
+ const b=$('installBtn');if(b)b.style.display=''});
+if($('installBtn'))$('installBtn').onclick=async()=>{if(!deferredInstall){toast('Use browser menu → Install app 📲');return}
+ deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('installBtn').style.display='none'};
+function notify(title,body){try{
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ if(document.visibilityState==='visible')return;
+ if(navigator.serviceWorker&&navigator.serviceWorker.ready)
+  navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'/logo.png',badge:'/logo.png'})).catch(()=>{});
+ else new Notification(title,{body,icon:'/logo.png'});
+}catch(e){}}
+if($('notifyBtn'))$('notifyBtn').onclick=async()=>{
+ if(!('Notification' in window)){toast('Notifications not supported here');return}
+ const p=await Notification.requestPermission();
+ toast(p==='granted'?'Notifications on 🔔 Friend online/message ele janba':'Notifications off thaklo')};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{
+ navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
 // ---------- socket ----------
 const socket=io();
 window.socket=socket;
@@ -1556,11 +1592,13 @@ socket.on('connect',()=>{saveProfile();
  if(everConnected&&connDown){connDown=false;connBanner('✅ Back online',true);
   setTimeout(connHide,2200);toast('Back online ✅')}
  everConnected=true;
- socket.emit('hello',{identity,profile,friends:friends.map(f=>f.identity),
+ socket.emit('hello',{identity,secret:identitySecret,device:deviceSignal(),profile,friends:friends.map(f=>f.identity),
   hint:{tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),lang:navigator.language||''}})});
 socket.on('hello-ok',d=>{$('onlineCount').textContent=d.online;$('onlineCountChat').textContent=d.online;
  friendsOnline=new Set(d.friendsOnline||[]);if(d.captcha)setCaptcha(d.captcha);applySettings(d);renderFriends()});
 socket.on('online',n=>{$('onlineCount').textContent=n;$('onlineCountChat').textContent=n});
+socket.on('identity-error',d=>toast((d&&d.message)||'Identity problem — please refresh'));
+socket.on('waiting-relaxed',d=>{toast(d&&d.level>=2?'Still searching — widening to worldwide 🌍':'Still searching — widening language options ✨')});
 socket.on('settings',applySettings);
 socket.on('feedback-done',()=>{$('fbMessage').value='';$('fbContact').value='';$('fbSend').disabled=false;$('fbSend').textContent='Send feedback 💌';toast('Thank you! Feedback sent 💌')});
 function renderSponsor(sp){
@@ -1579,7 +1617,16 @@ function renderSponsor(sp){
   else link.style.display='none';
  });
 }
+let turnstileSiteKey='',turnstileToken='';
+function setupTurnstile(key){if(!key||key===turnstileSiteKey)return;turnstileSiteKey=key;
+ const box=$('turnstileBox');if(!box)return;
+ const render=()=>{if(window.turnstile&&!box.dataset.done){box.dataset.done='1';
+  window.turnstile.render(box,{sitekey:key,callback:t=>{turnstileToken=t}})}};
+ if(window.turnstile)render();
+ else{const sc=document.createElement('script');
+  sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js';sc.async=true;sc.onload=render;document.head.appendChild(sc)}}
 function applySettings(d){if(!d)return;
+ if(d.turnstileSiteKey)setupTurnstile(d.turnstileSiteKey);
  if(d.icebreakers&&d.icebreakers.length)icebreakers=d.icebreakers;
  if(typeof d.supportEmail==='string')supportEmail=d.supportEmail;
  if(typeof d.reportEmail==='string')reportEmail=d.reportEmail;
@@ -1591,7 +1638,7 @@ socket.on('friend-presence',d=>{if(d.online)friendsOnline.add(d.identity);else f
  const fr=friends.find(x=>x.identity===d.identity);
  if(fr&&d.online){if(d.country)fr.country=d.country;
   if(d.profile){fr.nickname=d.profile.nickname||fr.nickname;fr.avatar=d.profile.avatar||fr.avatar}saveFriends()}
- renderFriends()});
+ renderFriends();if(d.online&&fr)notify('WeStrangers',fr.nickname+' is online now 💗')});
 socket.on('friend-removed',d=>{const fr=friends.find(x=>x.identity===d.identity);if(!fr)return;
  friends=friends.filter(x=>x.identity!==d.identity);saveFriends();friendsOnline.delete(d.identity);renderFriends();
  if(partner&&partner.identity===d.identity){partnerIsFriend=false;updateFriendBtn()}
@@ -1637,7 +1684,7 @@ socket.on('friend-request-sent',()=>{if(partner)friendReqPending=partner.identit
 socket.on('friend-added',d=>{addFriend(d);toast('You and '+d.nickname+' are friends now 💗')});
 socket.on('friend-declined',()=>{friendReqPending=null;updateFriendBtn();toast('They said not this time 🌸')});
 socket.on('friend-offer',()=>toast('Nice chat! Tap + to stay friends 💗'));
-socket.on('friend-invite',d=>{pendingInvite=d;setAva($('inviteAva'),d.profile.avatar);
+socket.on('friend-invite',d=>{notify('WeStrangers',d.profile.nickname+' wants to chat 💬');pendingInvite=d;setAva($('inviteAva'),d.profile.avatar);
  $('inviteTitle').textContent=d.profile.nickname+' wants to chat 💬';openSheet('inviteSheet');beep()});
 socket.on('invite-sent',()=>toast('Invite sent 💌'));
 socket.on('invite-offline',()=>toast('That friend is offline right now — leave them a 💌 Message'));
@@ -1674,7 +1721,7 @@ socket.on('offline-messages',list=>{
  socket.emit('offline-messages-ack',{ids:list.map(m=>m.id)});
  renderFriends();if(activeThreadPeer)renderThread();
  if(fresh&&!(activeThreadPeer&&$('offlineSheet').classList.contains('open'))){beep();
-  toast('💌 '+(fresh>1?fresh+' new messages':('New message from '+fromName)))}});
+  toast('💌 '+(fresh>1?fresh+' new messages':('New message from '+fromName)));notify('WeStrangers','New message from '+fromName+' 💌')}});
 socket.on('invite-declined',()=>toast('They could not chat right now'));
 socket.on('talk-again-ask',()=>toast('They want to talk again — tap Talk again 💬'));
 socket.on('talk-again-invite',d=>{pendingTalkAgain=d;toast(d.profile.nickname+' wants to talk again — tap Talk again')});
@@ -1711,7 +1758,7 @@ $('pairBtn').onclick=()=>{saveProfile();
   if(captchaAnswer===null||v!==captchaAnswer){toast('Solve the tiny sum first 🤖');
    $('captchaInput').focus();return}captchaDone=true}
  setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)})};
+ socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value),turnstile:turnstileToken})};
 $('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
 
 // ---------- chat ----------
@@ -1911,7 +1958,7 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
   clearTimeout(nextArmTimer);nextArmTimer=setTimeout(disarmNext,3500);return}
  disarmNext();
  socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)})};
+ socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value),turnstile:turnstileToken})};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
 $('leaveYes').onclick=()=>{closeSheets();chatLive=false;socket.emit('end');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 
@@ -1927,10 +1974,11 @@ $('adminLoginBtn').onclick=()=>{const pw=$('adminPass').value;
   $('adminLoginBtn').textContent='Open panel';
   $('adminLoginMsg').textContent='No answer yet — server may be waking up. Wait a few seconds and try again.'}},8000)};
 $('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click()});
-socket.on('admin-denied',()=>{adminBusy=false;$('adminLoginBtn').disabled=false;
+socket.on('admin-denied',d=>{adminBusy=false;$('adminLoginBtn').disabled=false;
  $('adminLoginBtn').textContent='Open panel';
- $('adminLoginMsg').textContent='Wrong password. It must match ADMIN_PASSWORD on Render exactly.';
- toast('Wrong admin password ⛔')});
+ $('adminLoginMsg').textContent=(d&&d.locked)?('Too many wrong tries — locked for about '+(d.minutes||15)+' minutes 🔒')
+  :'Wrong password. It must match ADMIN_PASSWORD on Render exactly.';
+ toast((d&&d.locked)?'Admin locked 🔒':'Wrong admin password ⛔')});
 socket.on('admin-ok',d=>{adminBusy=false;$('adminLoginBtn').disabled=false;
  $('adminLoginBtn').textContent='Open panel';$('adminPass').value='';
  $('adminLoginCard').style.display='none';$('adminBody').style.display='block';renderAdmin(d);toast('Welcome, admin 👑')});
@@ -1952,6 +2000,10 @@ function renderAdmin(d){
   el.innerHTML='<span>🚩 <b></b> — '+escapeHtml(r.reason)+'<br><small style="color:var(--muted)">'+
    new Date(r.at).toLocaleString()+' · ID '+escapeHtml(String(r.reported).slice(0,18))+'…</small></span>';
   el.querySelector('b').textContent=r.reportedName||'stranger';
+  if(r.context&&r.context.length){const ctx=document.createElement('div');
+   ctx.style.cssText='margin-top:6px;padding:8px 10px;background:var(--card2);border-radius:10px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere';
+   ctx.textContent=r.context.map(m=>m.from+': '+m.text).join('\n');
+   el.querySelector('span').appendChild(ctx)}
   const ban=document.createElement('button');ban.className='small-btn';ban.textContent='Ban';
   ban.onclick=()=>socket.emit('admin-action',{type:'ban',identity:r.reported,reason:'Report: '+r.reason});
   const clr=document.createElement('button');clr.className='small-btn grey';clr.textContent='Clear';
