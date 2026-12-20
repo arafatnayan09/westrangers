@@ -3,20 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Strangerly — Talk to a random stranger</title>
-<meta name="description" content="Strangerly — anonymous text chat with a random stranger. No sign up.">
+<title>WeStrangers — Talk to a random stranger</title>
+<meta name="description" content="WeStrangers — anonymous text chat with a random stranger. No sign up. Match by interests, language and country, and make friends without an account.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://strangerly-51xe.onrender.com/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314b8a6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230e7490%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%221.3%22%20y%3D%221.3%22%20width%3D%2261.4%22%20height%3D%2261.4%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%225%22%20rx%3D%2216%22%20ry%3D%2211%22%20fill%3D%22%23fff%22%20opacity%3D%22.14%22%2F%3E%3Cpath%20d%3D%22M30%2044v10l11-9z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%2229%22%20width%3D%2225%22%20height%3D%2218%22%20rx%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M24%2026v8l9-7z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%229%22%20width%3D%2227%22%20height%3D%2220%22%20rx%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%23134e4a%22%2F%3E%3Ccircle%20cx%3D%2234.5%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%23134e4a%22%2F%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%2314b8a6%22%2F%3E%3Ccircle%20cx%3D%2230.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%2314b8a6%22%2F%3E%3Ccircle%20cx%3D%2234.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%2314b8a6%22%2F%3E%3Cpath%20d%3D%22M35.5%2041.4c-4.6-3.4-3.2-7.4%200-7.4%203.2%200%204.6%204%200%207.4z%22%20fill%3D%22%2314b8a6%22%20transform%3D%22rotate%28180%2035.5%2037.7%29%22%2F%3E%3Cpath%20d%3D%22M51%209l1.2%202.8L55%2013l-2.8%201.2L51%2017l-1.2-2.8L47%2013l2.8-1.2z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="/logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/logo.png">
 <meta name="theme-color" content="#0b1220">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Strangerly">
-<meta property="og:title" content="Strangerly — Talk to a random stranger">
+<meta property="og:site_name" content="WeStrangers">
+<meta property="og:title" content="WeStrangers — Talk to a random stranger">
 <meta property="og:description" content="Anonymous text chat with a random stranger. No sign up.">
 <meta property="og:url" content="https://strangerly-51xe.onrender.com/">
 <meta property="og:image" content="https://strangerly-51xe.onrender.com/logo.png">
 <meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Strangerly — Talk to a random stranger">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="WeStrangers — Talk to a random stranger">
 <meta name="twitter:image" content="https://strangerly-51xe.onrender.com/logo.png">
 <script src="/socket.io/socket.io.js"></script>
 <style>
@@ -269,7 +271,7 @@ body[data-screen="chat"] #app{padding-top:7px}
 #screen-rules .scroll,#screen-searching .scroll,#screen-admin .scroll{max-width:780px;margin:0 auto;width:100%}
 #screen-home .scroll{max-width:1080px;margin:0 auto;width:100%}
 #chatCard{position:relative}
-#chatCard::after{content:"💬 Strangerly";position:absolute;left:50%;top:52%;top:calc(50vh - 8px);top:calc(50lvh - 8px);transform:translate(-50%,-50%) rotate(-8deg);font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-1px;white-space:nowrap;color:var(--text);opacity:.055;pointer-events:none;z-index:0}
+#chatCard::after{content:"💬 WeStrangers";position:absolute;left:50%;top:52%;top:calc(50vh - 8px);top:calc(50lvh - 8px);transform:translate(-50%,-50%) rotate(-8deg);font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-1px;white-space:nowrap;color:var(--text);opacity:.055;pointer-events:none;z-index:0}
 html[data-theme="light"] #chatCard::after{opacity:.07;color:#0891b2}
 #messages{position:relative;z-index:1}
 .chat-head,.composer,#replyBar{position:relative;z-index:2}
@@ -595,7 +597,7 @@ html[data-theme="light"] .particle{opacity:.65}
 <div id="bgFx" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
 <div id="app">
  <header class="top">
-  <div class="logo" id="logoHome"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgHead)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#134e4a"/><circle cx="34.5" cy="18" r="2" fill="#134e4a"/><circle cx="26.5" cy="24" r="1" fill="#14b8a6"/><circle cx="30.5" cy="24" r="1" fill="#14b8a6"/><circle cx="34.5" cy="24" r="1" fill="#14b8a6"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#14b8a6"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span class="logo-txt"><span class="grad">Strangerly</span><small>MEET · CHAT · CONNECT</small></span></div>
+  <div class="logo" id="logoHome"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgHead)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#134e4a"/><circle cx="34.5" cy="18" r="2" fill="#134e4a"/><circle cx="26.5" cy="24" r="1" fill="#14b8a6"/><circle cx="30.5" cy="24" r="1" fill="#14b8a6"/><circle cx="34.5" cy="24" r="1" fill="#14b8a6"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#14b8a6"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span class="logo-txt"><span class="grad">WeStrangers</span><small>MEET · CHAT · CONNECT</small></span></div>
   <div class="top-right">
    <span class="pill"><span class="dot"></span> <b id="onlineCount">…</b> online</span>
    <button class="icon-btn" id="friendsTopBtn" title="Friends">👥 <span id="friendsCount">0</span></button>
@@ -647,7 +649,7 @@ html[data-theme="light"] .particle{opacity:.65}
    </div>
    <div class="footer-links">
     <a data-page="about">About</a>·<a data-policy="respect">Respect</a>·<a data-policy="help">Help</a>·<a data-policy="safety">Safety</a>·<a data-policy="terms">Terms</a>·<a data-policy="privacy">Privacy</a>·<a data-policy="feedback">Feedback</a>
-    <div>Strangerly © 2026 · 18+ only · Be kind</div>
+    <div>WeStrangers © 2026 · 18+ only · Be kind</div>
    </div>
   </div>
  </section>
@@ -707,7 +709,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <!-- CHAT -->
  <section class="screen" id="screen-chat">
   <div id="chatCard">
-   <div class="chat-watermark" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgWm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgWm)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#134e4a"/><circle cx="34.5" cy="18" r="2" fill="#134e4a"/><circle cx="26.5" cy="24" r="1" fill="#14b8a6"/><circle cx="30.5" cy="24" r="1" fill="#14b8a6"/><circle cx="34.5" cy="24" r="1" fill="#14b8a6"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#14b8a6"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span>Strangerly</span></div>
+   <div class="chat-watermark" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgWm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0e7490"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgWm)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#134e4a"/><circle cx="34.5" cy="18" r="2" fill="#134e4a"/><circle cx="26.5" cy="24" r="1" fill="#14b8a6"/><circle cx="30.5" cy="24" r="1" fill="#14b8a6"/><circle cx="34.5" cy="24" r="1" fill="#14b8a6"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#14b8a6"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span>WeStrangers</span></div>
    <div class="chat-head">
     <div class="who">
      <button class="icon-btn" id="chatBack" title="Back">←</button>
@@ -735,9 +737,9 @@ html[data-theme="light"] .particle{opacity:.65}
  <!-- RESPECT -->
  <section class="screen" id="screen-respect"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Community rules</h2></div>
-  <div class="card policy-hero"><div class="policy-kicker">💗 Respect on Strangerly</div>
+  <div class="card policy-hero"><div class="policy-kicker">💗 Respect on WeStrangers</div>
    <h2>Every faith, culture<br>and opinion deserves <span class="grad-text">respect</span></h2>
-   <p>Strangerly is for everyone — every religion and none, every district and community, every language and point of view. Talk about faith, culture, history or the news as much as you like. Just never use them as a weapon against the person in front of you.</p>
+   <p>WeStrangers is for everyone — every religion and none, every district and community, every language and point of view. Talk about faith, culture, history or the news as much as you like. Just never use them as a weapon against the person in front of you.</p>
    <div class="policy-note">🌸 <b>Greetings are always welcome:</b> Assalamualaikum, Inshallah, Alhamdulillah, Eid Mubarak, Shubho Puja, Merry Christmas, Buddha Purnima wishes — warm words make strangers feel at home.</div>
   </div>
   <div class="card policy-card"><h3>✅ Welcome here</h3><ul>
@@ -764,7 +766,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li>Repeated banned words or reports can lead to an automatic ban.</li>
    <li>Severe hate, threats or repeated abuse can mean a permanent ban.</li></ul></div>
   <div class="card policy-card"><h3>সংক্ষেপে (বাংলা)</h3>
-   <p>Strangerly সবার জন্য — সব ধর্ম, সব অঞ্চল, সব মতের মানুষের জন্য। ধর্ম, সংস্কৃতি বা খবর নিয়ে কথা বলা যাবে, কিন্তু এগুলো দিয়ে কাউকে আঘাত করা যাবে না।</p><ul>
+   <p>WeStrangers সবার জন্য — সব ধর্ম, সব অঞ্চল, সব মতের মানুষের জন্য। ধর্ম, সংস্কৃতি বা খবর নিয়ে কথা বলা যাবে, কিন্তু এগুলো দিয়ে কাউকে আঘাত করা যাবে না।</p><ul>
    <li><b>স্বাগত:</b> সালাম, ইনশাআল্লাহ, ঈদ মোবারক, শুভ পূজা, শুভ বড়দিন, বুদ্ধ পূর্ণিমার শুভেচ্ছা, সম্মানের সাথে প্রশ্ন।</li>
    <li><b>নিষেধ:</b> কোনো ধর্ম, অঞ্চল বা সম্প্রদায় নিয়ে গালি ও ঘৃণা, পবিত্র বিষয় নিয়ে ঠাট্টা, হুমকি, কারো ঠিকানা খোঁজা বা ছড়ানো।</li>
    <li><b>কী হয়:</b> বার্তা যায় না, সতর্কতা আসে, বারবার হলে ব্যান — গুরুতর ঘৃণা বা হুমকির জন্য স্থায়ী ব্যান।</li>
@@ -776,9 +778,9 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-terms"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Terms of use</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">📜 Terms</div><h2>Simple terms,<br><span class="grad-text">kind strangers</span></h2>
-   <p>Last updated: 20 December 2026. By using Strangerly you agree to these terms and to our <span class="inline-link" data-policy="respect">community rules</span>.</p></div>
-  <div class="card policy-card"><h3>1. Who can use Strangerly</h3><p>Strangerly is for adults only — you must be <b>18 or older</b>. If you are younger, please leave and come back when you are grown up.</p></div>
-  <div class="card policy-card"><h3>2. What Strangerly is</h3><p>Strangerly pairs you with one anonymous stranger for a text conversation. It is a website, not an app, and it is not a dating or matchmaking service. There are no accounts, no photos and no voice notes — just words between two people.</p></div>
+   <p>Last updated: 20 December 2026. By using WeStrangers you agree to these terms and to our <span class="inline-link" data-policy="respect">community rules</span>.</p></div>
+  <div class="card policy-card"><h3>1. Who can use WeStrangers</h3><p>WeStrangers is for adults only — you must be <b>18 or older</b>. If you are younger, please leave and come back when you are grown up.</p></div>
+  <div class="card policy-card"><h3>2. What WeStrangers is</h3><p>WeStrangers pairs you with one anonymous stranger for a text conversation. It is a website, not an app, and it is not a dating or matchmaking service. There are no accounts, no photos and no voice notes — just words between two people.</p></div>
   <div class="card policy-card"><h3>3. Your part of the deal</h3><ul>
    <li>Be kind. No harassment, threats, hate, sexual content, spam, scams or anything illegal.</li>
    <li>Keep private things private — no phone numbers, links, socials or addresses.</li>
@@ -796,7 +798,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <p>Something the in-chat Report button cannot cover? Use the report form in the <span class="inline-link" data-policy="help">Help centre</span>, or write to us:</p>
    <span class="report-email"></span></div>
   <div class="card policy-card"><h3>7. Saved chats</h3><p>You can save a chat to your own device. Keep it private — do not post a stranger's messages publicly to shame, expose or threaten them. People who do may be banned.</p></div>
-  <div class="card policy-card"><h3>8. No guarantees &amp; sponsor cards</h3><p>Strangerly is free and provided “as is”. It may be slow, unavailable or changed at any time. As far as the law allows, we are not responsible for what other users say or do.</p>
+  <div class="card policy-card"><h3>8. No guarantees &amp; sponsor cards</h3><p>WeStrangers is free and provided “as is”. It may be slow, unavailable or changed at any time. As far as the law allows, we are not responsible for what other users say or do.</p>
    <p>To help pay for the site we may one day show a small card marked <b>“Sponsored”</b> on the home page. Sponsors never see your chats, get nothing about you, and their cards never track you. A sponsor card is not a promise from us about their product.</p></div>
   <div class="card policy-card"><h3>9. Changes, law &amp; contact</h3><p>We may update these terms; the date at the top shows the latest version, and new features are listed on the <span class="inline-link" data-policy="updates">Updates</span> page. These terms are governed by the laws of Bangladesh.</p>
    <p>Each address has its own job, so your message reaches the right place:</p>
@@ -809,7 +811,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-privacy"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Privacy policy</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🔒 Privacy</div><h2>Anonymous by design,<br><span class="grad-text">honest by promise</span></h2>
-   <p>Last updated: 20 December 2026. Strangerly keeps as little as possible. No accounts, no ad networks, no tracking cookies, no outside analytics — and we never sell or share your data.</p></div>
+   <p>Last updated: 20 December 2026. WeStrangers keeps as little as possible. No accounts, no ad networks, no tracking cookies, no outside analytics — and we never sell or share your data.</p></div>
   <div class="card policy-card"><h3>In short</h3><ul>
    <li><b>Nobody reads your chats.</b> Only you and your stranger see them. The exception: if a chat is reported, the report details go to the admin for review.</li>
    <li><b>Chats are not stored.</b> Messages pass through the server to the other person and are gone when the chat ends. Saving a chat downloads it to your own device only.</li>
@@ -825,7 +827,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li><b>Danger alerts:</b> a message that looks like a serious threat is saved for the admin, even without a report.</li>
    <li><b>Sponsor cards:</b> if a card marked “Sponsored” ever appears, it does not track you and the sponsor learns nothing about you.</li>
    <li><b>Saved chats</b> download to your own device only. We cannot see or delete your copy — keep it private.</li></ul></div>
-  <div class="card policy-card"><h3>Honest note about storage</h3><p>Strangerly currently runs on a free hosting tier with temporary storage. Reports, bans, feedback and settings are kept while the server runs, but may reset when it restarts or is redeployed. When Strangerly moves to permanent storage, this page will say so.</p>
+  <div class="card policy-card"><h3>Honest note about storage</h3><p>WeStrangers currently runs on a free hosting tier with temporary storage. Reports, bans, feedback and settings are kept while the server runs, but may reset when it restarts or is redeployed. When WeStrangers moves to permanent storage, this page will say so.</p>
    <p>Questions? Use the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
@@ -838,7 +840,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="card policy-card"><h3>Stay a stranger</h3><ul>
    <li>Never share your number, address, school, workplace or social accounts.</li>
    <li>Never send money, gift cards or codes to anyone you meet here.</li>
-   <li>Be careful with links — Strangerly never asks you to log in anywhere.</li></ul></div>
+   <li>Be careful with links — WeStrangers never asks you to log in anywhere.</li></ul></div>
   <div class="card policy-card"><h3>If someone crosses a line</h3><p>Use <b>Report</b> or <b>Block</b> in the ⋮ menu. Reports are reviewed by the admin and repeat offenders are banned. You can also tap <b>Next</b> and leave any chat instantly — you never owe a stranger your time.</p>
    <p>Someone spreading your number or account? Ask us to block it on the <span class="inline-link" data-policy="protect">Protect my details</span> page. Curious how filtering, warnings, bans and appeals work? Take the <span class="inline-link" data-policy="walkthrough">Safety walkthrough</span> and see our <span class="inline-link" data-policy="transparency">Transparency</span> numbers.</p>
    <div class="policy-note">🚨 In immediate danger, call <b>999</b>. If you ever feel like harming yourself, please call 999 or tell someone you trust — you are not alone. 💗</div></div>
@@ -848,7 +850,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <!-- HELP -->
  <section class="screen" id="screen-help"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Help</h2></div>
-  <div class="card policy-hero"><div class="policy-kicker">🌸 Help centre</div><h2>How Strangerly<br><span class="grad-text">works</span></h2></div>
+  <div class="card policy-hero"><div class="policy-kicker">🌸 Help centre</div><h2>How WeStrangers<br><span class="grad-text">works</span></h2></div>
   <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. We match by scope, language and shared interests where we can.</p></div>
   <div class="card policy-card"><h3>In chat</h3><ul>
    <li><b>Swipe</b> a message to reply — partner's message left→right, yours right→left.</li>
@@ -874,7 +876,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <!-- FEEDBACK -->
  <section class="screen" id="screen-feedback"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Feedback</h2></div>
-  <div class="card policy-hero"><div class="policy-kicker">💌 Talk to us</div><h2>Your words make<br><span class="grad-text">Strangerly better</span></h2>
+  <div class="card policy-hero"><div class="policy-kicker">💌 Talk to us</div><h2>Your words make<br><span class="grad-text">WeStrangers better</span></h2>
    <p>Found a bug? A message stopped by mistake? An idea? Write it here — the admin reads every note. <span class="support-email"></span></p></div>
   <div class="card policy-card">
    <div class="label">WHAT IS IT ABOUT?</div>
@@ -886,7 +888,7 @@ html[data-theme="light"] .particle{opacity:.65}
     <button class="chip" data-cat="Other">🌸 Other</button>
    </div>
    <div class="label">YOUR MESSAGE</div>
-   <textarea id="fbMessage" maxlength="1500" placeholder="Tell us what happened, or what you wish Strangerly had…"></textarea>
+   <textarea id="fbMessage" maxlength="1500" placeholder="Tell us what happened, or what you wish WeStrangers had…"></textarea>
    <div class="label">CONTACT (OPTIONAL)</div>
    <input type="text" id="fbContact" maxlength="120" placeholder="Email or anything — only if you want a reply" autocomplete="off">
    <button class="big-btn" id="fbSend">Send feedback 💌</button>
@@ -951,7 +953,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Transparency</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🔎 Transparency report</div>
    <h2>Our numbers,<br><span class="grad-text">out in the open</span></h2>
-   <p>Live counts from Strangerly itself — no names, no chats, just totals. They reset if the free server restarts; when we move to permanent storage, this page will say so.</p></div>
+   <p>Live counts from WeStrangers itself — no names, no chats, just totals. They reset if the free server restarts; when we move to permanent storage, this page will say so.</p></div>
   <div class="stat-grid" id="transparencyStats"></div>
   <div class="card policy-card" style="margin-top:14px"><h3>How to read this</h3><p><b>Blocked</b> counts messages the filter stopped. <b>Reports</b> and <b>danger alerts</b> go to the admin. <b>Active bans</b> are people currently kept out. We publish totals only — never who, never what was said.</p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
@@ -961,7 +963,8 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-updates"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
-   <h2>Strangerly<br><span class="grad-text">keeps growing</span></h2></div>
+   <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
+  <div class="card policy-card"><h3>20 December 2026 — New name: WeStrangers</h3><p>Same place, same people, new name. WeStrangers it is — everything else works exactly as before.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Safety &amp; openness</h3><ul>
    <li><span class="inline-link" data-policy="protect">Protect my details</span>: block anyone sharing your number or account.</li>
    <li>Phone numbers never send; links and socials stay private in stranger chats.</li>
@@ -972,7 +975,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li>Friend requests with the + button, a friends list with remove, no sign-up.</li>
    <li>Your stranger's country under their name; active count in chat.</li>
    <li>Icebreaker questions, star ratings, Sent / Seen, swipe-to-reply.</li></ul></div>
-  <div class="card policy-card"><h3>20 December 2026 — Hello, Strangerly</h3><p>Anonymous text chat with nicknames and animal avatars, Bangladesh-only or worldwide matching, interests, darkish premium dark mode and glass light mode.</p></div>
+  <div class="card policy-card"><h3>20 December 2026 — Hello, WeStrangers</h3><p>Anonymous text chat with nicknames and animal avatars, Bangladesh-only or worldwide matching, interests, darkish premium dark mode and glass light mode.</p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
@@ -995,12 +998,12 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-fakes"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Spot fakes</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🕵️ Spot fakes</div>
-   <h2>One Strangerly.<br><span class="grad-text">No copies.</span></h2>
-   <p>Strangerly is a website only. There is no Strangerly app on Google Play, the App Store or anywhere else — any app or site using our name or look is not ours, and our rules and privacy promises do not cover it.</p></div>
+   <h2>One WeStrangers.<br><span class="grad-text">No copies.</span></h2>
+   <p>WeStrangers is a website only. There is no WeStrangers app on Google Play, the App Store or anywhere else — any app or site using our name or look is not ours, and our rules and privacy promises do not cover it.</p></div>
   <div class="card policy-card"><h3>How to stay safe</h3><ul>
-   <li>Strangerly never asks you to log in, pay, or download anything.</li>
+   <li>WeStrangers never asks you to log in, pay, or download anything.</li>
    <li>We never ask for your phone number, password or codes.</li>
-   <li>If a “Strangerly” page asks for money or personal details, leave it and tell us via <span class="inline-link" data-policy="feedback">Feedback</span>.</li></ul>
+   <li>If a “WeStrangers” page asks for money or personal details, leave it and tell us via <span class="inline-link" data-policy="feedback">Feedback</span>.</li></ul>
    <p><span class="contact-email"></span></p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
@@ -1044,7 +1047,7 @@ html[data-theme="light"] .particle{opacity:.65}
       <p style="color:var(--muted);font-size:13px">One question per line. Shown when a chat starts.</p>
       <textarea id="adminIce"></textarea>
       <div class="label">NOTICE BANNER (empty = hidden)</div>
-      <input type="text" id="adminNotice" maxlength="200" placeholder="e.g. Welcome to Strangerly!">
+      <input type="text" id="adminNotice" maxlength="200" placeholder="e.g. Welcome to WeStrangers!">
      </div>
     </div>
     <button class="big-btn" id="adminSaveBtn">Save settings</button>
@@ -1318,10 +1321,10 @@ $('restoreBtn').onclick=()=>{const v=$('restoreInput').value.trim();
 
 // info pages
 const PAGES={
- about:['About Strangerly','Strangerly pairs you with one anonymous stranger for a fleeting conversation. No sign up, no names, no faces — just words. Friends you make stay tied to a secret code in your browser.'],
+ about:['About WeStrangers','WeStrangers pairs you with one anonymous stranger for a fleeting conversation. No sign up, no names, no faces — just words. Friends you make stay tied to a secret code in your browser.'],
  help:['Help','Pick a nickname and avatar, choose who you are looking for, agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
  safety:['Safety','Never share your number, address, school or socials with a stranger. If someone crosses a line, report them from the ⋮ menu — reports are reviewed by the admin. If you ever feel unsafe, call 999.'],
- terms:['Terms','Strangerly is for adults (18+) only. Be kind, keep it friendly, no spam, no sexual content, no harassment. Accounts that break the rules can be banned.'],
+ terms:['Terms','WeStrangers is for adults (18+) only. Be kind, keep it friendly, no spam, no sexual content, no harassment. Accounts that break the rules can be banned.'],
  privacy:['Privacy','No sign up. Only your country (from your timezone) is shown to your stranger — never your city or IP. Your nickname, avatar, friends and secret identity code live in your own browser. Chats are not stored on the server.']};
 document.querySelectorAll('[data-page]').forEach(a=>a.onclick=()=>{const p=PAGES[a.dataset.page];
  $('infoTitle').textContent=p[0];$('infoBody').textContent=p[1];openSheet('infoSheet')});
@@ -1657,9 +1660,9 @@ REASONS.forEach(r=>{const b=document.createElement('button');b.className='ghost-
  b.onclick=()=>{closeSheets();if(demo)toast('Report sent. The admin will review it 🚩');
   else socket.emit('report',{reason:r})};$('reportReasons').appendChild(b)});
 function saveChat(){if(!chatLog.length){toast('Nothing to save yet');return}
- const txt='Strangerly chat — '+new Date().toLocaleString()+'\n\n'+chatLog.map(m=>m.who+': '+m.text).join('\n');
+ const txt='WeStrangers chat — '+new Date().toLocaleString()+'\n\n'+chatLog.map(m=>m.who+': '+m.text).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
- a.download='strangerly-chat.txt';a.click();URL.revokeObjectURL(a.href);toast('Chat saved 💾 Keep it private — do not post it publicly.')}
+ a.download='westangers-chat.txt';a.click();URL.revokeObjectURL(a.href);toast('Chat saved 💾 Keep it private — do not post it publicly.')}
 function endChat(reason){if(demo){demo=false;chatOver(reason);return}
  socket.emit('end');chatOver(reason)}
 function chatOver(reason){hideTyping();friendReqPending=null;updateFriendBtn();

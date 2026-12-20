@@ -1,4 +1,4 @@
-// Strangerly — anonymous stranger text chat.
+// WeStrangers — anonymous stranger text chat.
 // Express + Socket.io. Runs free on Render; premium later = bigger
 // instance / custom domain in Render settings, no code change.
 const express = require('express');
@@ -18,6 +18,23 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/logo.png',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
 app.get('/favicon.ico',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
 app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send([
+    '# WeStrangers',
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    '',
+    'Sitemap: https://strangerly-51xe.onrender.com/sitemap.xml',
+    ''
+  ].join('\n'));
+});
+app.get('/sitemap.xml', (req, res) => {
+  const base = 'https://strangerly-51xe.onrender.com';
+  const pages = ['/', '/help', '/faq', '/safety', '/respect', '/terms', '/privacy', '/transparency', '/updates'];
+  const urls = pages.map(p => `  <url><loc>${base}${p}</loc></url>`).join('\n');
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<!-- WeStrangers -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+});
 
 const DATA_FILE = path.join(__dirname, 'data.json');
 const DEFAULT_BANNED = ['fuck', 'bitch', 'bastard', 'motherfucker', 'chudi', 'magi', 'khanki', 'baler'];
@@ -137,7 +154,7 @@ function contactKind(text,isFriend){
  return null}
 function banIdFor(id){const b=store.bans[id];if(!b)return null;
  if(!b.banId){b.banId='BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase();save()}return b.banId}
-function banPayload(id,msg){const b=store.bans[id]||{};return {message:msg||'You have been banned from Strangerly.',
+function banPayload(id,msg){const b=store.bans[id]||{};return {message:msg||'You have been banned from WeStrangers.',
  banId:banIdFor(id),reason:b.reason||'',at:b.at||null}}
 function makeBan(id,reason,auto){if(store.bans[id])return store.bans[id];
  store.bans[id]={at:Date.now(),reason,auto:!!auto,banId:'BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase()};
@@ -587,7 +604,7 @@ io.on('connection', (socket) => {
     const t = data.type;
     if (t === 'ban' && data.identity) {
       makeBan(data.identity, String(data.reason || 'Banned by admin'), false);
-      kickIdentity(data.identity, 'You have been banned from Strangerly.');
+      kickIdentity(data.identity, 'You have been banned from WeStrangers.');
     } else if (t === 'unban' && data.identity) {
       delete store.bans[data.identity]; store.strikes[data.identity] = 0; save();
     } else if (t === 'clear-report' && data.id) {
@@ -629,4 +646,4 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(config.port, () => console.log('Strangerly listening on port ' + config.port));
+server.listen(config.port, () => console.log('WeStrangers listening on port ' + config.port));
