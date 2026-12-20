@@ -660,6 +660,18 @@ header.top .pill{padding:2px 7px;font-size:11px}
  header.top .icon-btn{padding:2px 5px;font-size:11.5px}
  .feat{padding:10px 11px}
 }
+
+/* v31 rules: text size restored, only line/row spacing tighter; no language selector on home */
+.rules-card{padding:6px 18px}
+.rule{gap:10px;padding:7px 0;align-items:center}
+.rule .tag{flex:0 0 104px;width:104px;max-width:104px;white-space:normal;text-align:center;padding:5px 8px;font-size:10.5px;line-height:1.25;letter-spacing:.06em;border-radius:999px}
+.rule span.txt{font-size:14.5px;line-height:1.35}
+@media(max-width:560px){
+ .rules-card{padding:4px 14px}
+ .rule{gap:9px;padding:6px 0}
+ .rule .tag{flex-basis:94px;width:94px;max-width:94px;padding:5px 7px;font-size:10.5px}
+ .rule span.txt{font-size:14.5px;line-height:1.32}
+}
 </style>
 </head>
 <body>
@@ -705,10 +717,6 @@ header.top .pill{padding:2px 7px;font-size:11px}
      <div class="chip-row"><span class="row-label">I AM</span>
       <button class="chip" data-group="gender" data-val="boy">👦 Boy</button>
       <button class="chip" data-group="gender" data-val="girl">👧 Girl</button></div>
-     <div class="chip-row"><span class="row-label">LANGUAGE</span>
-      <button class="chip" data-group="language" data-val="both">Both</button>
-      <button class="chip" data-group="language" data-val="bangla">বাংলা</button>
-      <button class="chip" data-group="language" data-val="english">English</button></div>
      <button class="big-btn" id="continueBtn">Continue →</button>
     </div>
    </div>
@@ -723,7 +731,7 @@ header.top .pill{padding:2px 7px;font-size:11px}
  <section class="screen" id="screen-rules">
   <div class="scroll">
    <div class="back-row"><button class="ghost-btn" data-back="home">← Back</button><h2>The house rules</h2></div>
-   <div class="card" style="padding-top:6px;padding-bottom:6px">
+   <div class="card rules-card">
     <div class="rule"><span class="tag">18+ ONLY</span><span class="txt">This is a grown-ups' corner of the internet.</span></div>
     <div class="rule"><span class="tag">BE KIND</span><span class="txt">There's a real heart on the other side. No cruelty, threats or <span class="inline-link" data-policy="respect">hate</span>. Ever.</span></div>
     <div class="rule"><span class="tag">KEEP IT FRIENDLY</span><span class="txt">Flirt with words if you like, but nothing sexual.</span></div>
@@ -764,7 +772,7 @@ header.top .pill{padding:2px 7px;font-size:11px}
      <div class="sat s2" style="left:50%;top:50%">🦄</div>
     </div>
     <h2 style="margin:0 0 8px;font-size:26px">Finding your stranger…</h2>
-    <p style="color:var(--muted);line-height:1.6" id="searchTip">Matching your vibe, language and interests.</p>
+    <p style="color:var(--muted);line-height:1.6" id="searchTip">Matching your vibe and interests.</p>
     <button class="ghost-btn" id="cancelSearch" style="margin-top:16px">← Cancel search</button>
    </div>
   </div>
@@ -916,7 +924,7 @@ header.top .pill{padding:2px 7px;font-size:11px}
  <section class="screen" id="screen-help"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Help</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 Help centre</div><h2>How WeStrangers<br><span class="grad-text">works</span></h2></div>
-  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. We match by scope, language and shared interests where we can.</p></div>
+  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. We match by scope and shared interests where we can.</p></div>
   <div class="card policy-card"><h3>In chat</h3><ul>
    <li><b>Swipe</b> a message to reply — partner's message left→right, yours right→left.</li>
    <li><b>Hold or tap</b> a message to react. On desktop, hover for the ⋮ beside it.</li>
@@ -1277,6 +1285,7 @@ function backupCode(){return identity+'.'+identitySecret}
 let profile=store.get('sb-profile',{nickname:'',avatar:'🦊',gender:'boy',language:'both'});
 delete profile.looking; // opposite-gender preference is automatic from I AM
 if(!['boy','girl'].includes(profile.gender))profile.gender='boy'; // only Boy/Girl now
+profile.language='both'; // language selector removed from home — always match both
 let friends=store.get('sb-friends',[]); // {identity,nickname,avatar,last,ts}
 let friendsOnline=new Set();
 let threads=store.get('sb-threads',{}); // peerId -> [{id,mine,text,at,read,queued,failed}]

@@ -284,7 +284,7 @@ function cleanProfile(p) {
     // preference with a short-wait fallback to whoever is available
     // (same gender included) — see genderMatchOk.
     looking: gender === 'boy' ? 'girl' : 'boy',
-    language: ['both', 'bangla', 'english'].includes(p.language) ? p.language : 'both',
+    language: 'both', // language selector removed — always match both
   };
 }
 
