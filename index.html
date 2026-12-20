@@ -642,6 +642,24 @@ html[data-theme="light"] .particle{opacity:.65}
 .conn-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:connSpin .7s linear infinite}
 @keyframes connSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.conn-spin{animation:none}}
+
+/* v29 home tidy: logo a touch bigger, top tiles/icons + feature tiles a touch smaller */
+header.top .logo-mark{width:40px;height:40px;border-radius:11px}
+body[data-screen="chat"] header.top .logo-mark{width:42px;height:42px}
+header.top .logo{font-size:18px;gap:9px}
+header.top .logo small{font-size:7.5px}
+header.top .top-right{gap:5px}
+header.top .icon-btn{padding:2px 6px;font-size:12px;border-radius:8px}
+header.top .pill{padding:2px 7px;font-size:11px}
+.feat-grid{gap:8px;margin:12px 0}
+.feat{padding:11px 12px;border-radius:15px}
+.feat b{font-size:14px}.feat div{font-size:12.5px;margin-top:3px}
+@media(max-width:560px){
+ header.top .logo-mark{width:36px;height:36px}
+ header.top .logo{font-size:17px;gap:7px}
+ header.top .icon-btn{padding:2px 5px;font-size:11.5px}
+ .feat{padding:10px 11px}
+}
 </style>
 </head>
 <body>
@@ -687,7 +705,6 @@ html[data-theme="light"] .particle{opacity:.65}
      <div class="chip-row"><span class="row-label">I AM</span>
       <button class="chip" data-group="gender" data-val="boy">👦 Boy</button>
       <button class="chip" data-group="gender" data-val="girl">👧 Girl</button></div>
-     <div style="color:var(--muted);font-size:12.5px;line-height:1.45;margin:2px 0 4px">💬 Boy matches with girl and girl matches with boy first — if the opposite is not available after a few seconds, whoever is available can match.</div>
      <div class="chip-row"><span class="row-label">LANGUAGE</span>
       <button class="chip" data-group="language" data-val="both">Both</button>
       <button class="chip" data-group="language" data-val="bangla">বাংলা</button>
@@ -721,9 +738,9 @@ html[data-theme="light"] .particle{opacity:.65}
      <button class="scope" id="scopeWorld">🌍 Anywhere on Earth</button>
      <button class="scope sel" id="scopeBd">🇧🇩 Bangladesh only</button>
     </div>
-    <b style="font-size:16.5px">✨ Match by interests</b>
-    <div style="color:var(--muted);font-size:13px;margin:5px 0 11px">Pick up to 6 — we try to pair you with someone who shares them.</div>
-    <div class="chips" id="interestChips"></div>
+    <b style="font-size:16.5px">✨ Your interests</b>
+    <div style="color:var(--muted);font-size:13px;margin:5px 0 11px">Type up to 6, separated by commas — we try to pair you with someone who shares them.</div>
+    <input type="text" id="interestInput" maxlength="160" placeholder="e.g. anime, music, cricket" autocomplete="off">
    </div>
    <div class="card" style="margin-top:14px">
     <label class="agree"><input type="checkbox" id="agreeBox"><span>I'm 18 or older, and I agree to the house rules, <span class="inline-link" data-policy="terms">Terms</span> and <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</span></label>
@@ -899,7 +916,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-help"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Help</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 Help centre</div><h2>How WeStrangers<br><span class="grad-text">works</span></h2></div>
-  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. Boy matches with girl and girl matches with boy first (based on your <b>I AM</b> choice); if the opposite is not available after a few seconds, whoever is available can match. We also match by scope, language and shared interests where we can.</p></div>
+  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. We match by scope, language and shared interests where we can.</p></div>
   <div class="card policy-card"><h3>In chat</h3><ul>
    <li><b>Swipe</b> a message to reply — partner's message left→right, yours right→left.</li>
    <li><b>Hold or tap</b> a message to react. On desktop, hover for the ⋮ beside it.</li>
@@ -1012,7 +1029,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
-  <div class="card policy-card"><h3>20 December 2026 — Opposite-gender matching</h3><p>Matching now tries boy–girl / girl–boy first, based on your I AM choice. If the opposite is not available after a few seconds, whoever is available can match — so nobody waits forever.</p></div>
+  <div class="card policy-card"><h3>21 December 2026 — Your interests, your words</h3><p>Type your own interests instead of picking from a list — up to 6, separated by commas. Matching still tries to pair you with someone who shares them.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Extra safety</h3><p>Talk-again and friend invites now need a real invite, reports need corroboration before a strike, forms are rate-limited, and old safety records are automatically deleted.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Safer &amp; faster</h3><p>Your public ID and secret code are now separate, so nobody can pretend to be you. WeStrangers can be installed like an app, notifications can tell you when a friend comes online or messages you, waiting matches gradually widen, and reports include the last few messages for fair review.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Offline friend messages</h3><p>Friend offline? Tap 💌 Message beside their name — your message waits safely and reaches them when they next open WeStrangers. Unread messages show as a badge in your friends list.</p></div>
@@ -1266,7 +1283,7 @@ let threads=store.get('sb-threads',{}); // peerId -> [{id,mine,text,at,read,queu
 let activeThreadPeer=null;
 let theme=store.get('sb-theme','dark');
 let soundOn=store.get('sb-sound',true);
-let scope='bd', interests=new Set(store.get('sb-interests',[]));
+let scope='bd', interests=(store.get('sb-interests',[])||[]).slice(0,6);
 let partner=null, chatLog=[], replyTarget=null, rated=false;
 let partnerIsFriend=false, friendReqPending=null; // identity with an outgoing request awaiting reply
 let icebreakers=['Cha naki coffee?','Bristi valo lage naki rod?','Biriyani naki khichuri?'];
@@ -1275,7 +1292,6 @@ const CAT_SVG='<svg class="cat-ava" viewBox="0 0 64 64" aria-hidden="true"><path
 function avaHTML(a){if(!AVATARS.includes(a))a='🦊';return a==='🐱'?CAT_SVG:a}
 function setAva(el,a){if(el)el.innerHTML=avaHTML(a)}
 
-const INTERESTS=['Anime','Music','Cricket','Gaming','Movies','Study','Memes','Travel','Books','Football','Cooking','Art'];
 const REASONS=['Spam, ads or selling','Bot or AI','Abuse or harassment','Underage or unsafe','Sexual content','Other'];
 const REACTS=['❤️','😂','😮','😢','👍','🔥'];
 function countryLabel(c){return c&&c.name?((c.flag||'🌍')+' '+c.name):'🌍 Somewhere'}
@@ -1411,9 +1427,18 @@ syncChips();
 function saveProfile(){profile.nickname=$('nickInput').value.trim().slice(0,24);store.set('sb-profile',profile);
  if(window.socket&&socket.connected)socket.emit('profile',profile)}
 $('nickInput').addEventListener('input',saveProfile);
-INTERESTS.forEach(i=>{const b=document.createElement('button');b.className='chip'+(interests.has(i)?' sel':'');b.textContent=i;
- b.onclick=()=>{if(interests.has(i))interests.delete(i);else{if(interests.size>=6){toast('Pick up to 6 interests');return}interests.add(i)}
-  b.classList.toggle('sel');store.set('sb-interests',[...interests])};$('interestChips').appendChild(b)});
+// manual interests: comma-separated, max 6, deduped (case-insensitive)
+function parseInterests(){const seen=new Set(),out=[];
+ for(const part of $('interestInput').value.split(',')){
+  const v=part.trim().replace(/\s+/g,' ').slice(0,24),k=v.toLowerCase();
+  if(!v||seen.has(k))continue;seen.add(k);out.push(v);if(out.length>=6)break}
+ return out}
+function syncInterests(){interests=parseInterests();store.set('sb-interests',interests);return interests}
+$('interestInput').value=interests.join(', ');
+$('interestInput').addEventListener('input',syncInterests);
+$('interestInput').addEventListener('change',()=>{
+ const n=$('interestInput').value.split(',').filter(x=>x.trim()).length;
+ if(n>6)toast('Up to 6 interests — the first 6 will be used')});
 $('scopeBd').onclick=()=>{scope='bd';$('scopeBd').classList.add('sel');$('scopeWorld').classList.remove('sel')};
 $('scopeWorld').onclick=()=>{scope='world';$('scopeWorld').classList.add('sel');$('scopeBd').classList.remove('sel')};
 $('agreeBox').onchange=e=>$('pairBtn').disabled=!e.target.checked;
@@ -1505,7 +1530,7 @@ $('restoreBtn').onclick=()=>{const v=$('restoreInput').value.trim();
 // info pages
 const PAGES={
  about:['About WeStrangers','WeStrangers pairs you with one anonymous stranger for a fleeting conversation. No sign up, no names, no faces — just words. Friends you make stay tied to a secret code in your browser.'],
- help:['Help','Pick a nickname and avatar, choose I AM — Boy or Girl (we try boy–girl / girl–boy first, then whoever is available), agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
+ help:['Help','Pick a nickname and avatar, choose I AM — Boy or Girl, agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
  safety:['Safety','Never share your number, address, school or socials with a stranger. If someone crosses a line, report them from the ⋮ menu — reports are reviewed by the admin. If you ever feel unsafe, call 999.'],
  terms:['Terms','WeStrangers is for adults (18+) only. Be kind, keep it friendly, no spam, no sexual content, no harassment. Accounts that break the rules can be banned.'],
  privacy:['Privacy','No sign up. Only your country (from your timezone) is shown to your stranger — never your city or IP. Your nickname, avatar, friends and secret identity code live in your own browser. Chats are not stored on the server — only a message left for an offline friend waits there until they return (7 days at most), then it is deleted.']};
@@ -1766,7 +1791,7 @@ $('pairBtn').onclick=()=>{saveProfile();
   const card=$('humanCheckCard');if(card)card.style.display='block';
   toast('Complete the human check first 🤖');return}
  setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,turnstile:turnstileToken})};
+ socket.emit('find',{scope,interests:syncInterests(),profile,turnstile:turnstileToken})};
 $('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
 
 // ---------- chat ----------
@@ -1966,7 +1991,7 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
   clearTimeout(nextArmTimer);nextArmTimer=setTimeout(disarmNext,3500);return}
  disarmNext();
  socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,turnstile:turnstileToken})};
+ socket.emit('find',{scope,interests:syncInterests(),profile,turnstile:turnstileToken})};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
 $('leaveYes').onclick=()=>{closeSheets();chatLive=false;socket.emit('end');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 

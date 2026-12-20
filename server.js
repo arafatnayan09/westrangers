@@ -260,6 +260,16 @@ function save() {
 
 const SELF_HARM = ['suicide', 'kill myself', 'end my life', 'self harm', 'self-harm',
   'ami morbo', 'more jabo', 'bachte chai na', 'attohotta', 'nijeke mere', 'আত্মহত্যা', 'মরে যাব', 'বাঁচতে চাই না'];
+function cleanInterests(list) {
+  const seen = new Set(), out = [];
+  for (const raw of (Array.isArray(list) ? list : [])) {
+    const v = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[<>]/g, '').slice(0, 24).toLowerCase();
+    if (!v || seen.has(v)) continue;
+    seen.add(v); out.push(v);
+    if (out.length >= 6) break;
+  }
+  return out;
+}
 function cleanProfile(p) {
   p = p || {};
   const nick = String(p.nickname || '').trim().slice(0, 24) || ('stranger' + Math.floor(100 + Math.random() * 900));
@@ -707,7 +717,7 @@ io.on('connection', (socket) => {
     const entry = {
       socket, identity: socket.data.identity, profile: socket.data.profile,
       scope: data && data.scope === 'world' ? 'world' : 'bd',
-      interests: Array.isArray(data && data.interests) ? data.interests.slice(0, 6).map(String) : [], since: Date.now(), relaxNotified: 0,
+      interests: cleanInterests(data && data.interests), since: Date.now(), relaxNotified: 0,
     };
     socket.data.scope = entry.scope; socket.data.interests = entry.interests;
     if (!tryMatch(entry)) socket.emit('waiting', { online: onlineCount() });
