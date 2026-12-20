@@ -5,7 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Strangerly — Talk to a random stranger</title>
 <meta name="description" content="Strangerly — anonymous text chat with a random stranger. No sign up.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ee4899%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236d28d9%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%221.3%22%20y%3D%221.3%22%20width%3D%2261.4%22%20height%3D%2261.4%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%225%22%20rx%3D%2216%22%20ry%3D%2211%22%20fill%3D%22%23fff%22%20opacity%3D%22.14%22%2F%3E%3Cpath%20d%3D%22M30%2044v10l11-9z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%2229%22%20width%3D%2225%22%20height%3D%2218%22%20rx%3D%228%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M24%2026v8l9-7z%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%229%22%20width%3D%2227%22%20height%3D%2220%22%20rx%3D%229%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%234c1d95%22%2F%3E%3Ccircle%20cx%3D%2234.5%22%20cy%3D%2218%22%20r%3D%222%22%20fill%3D%22%234c1d95%22%2F%3E%3Ccircle%20cx%3D%2226.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%23ec4899%22%2F%3E%3Ccircle%20cx%3D%2230.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%23ec4899%22%2F%3E%3Ccircle%20cx%3D%2234.5%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%23ec4899%22%2F%3E%3Cpath%20d%3D%22M35.5%2041.4c-4.6-3.4-3.2-7.4%200-7.4%203.2%200%204.6%204%200%207.4z%22%20fill%3D%22%23ec4899%22%20transform%3D%22rotate%28180%2035.5%2037.7%29%22%2F%3E%3Cpath%20d%3D%22M51%209l1.2%202.8L55%2013l-2.8%201.2L51%2017l-1.2-2.8L47%2013l2.8-1.2z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="512x512" href="/logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="theme-color" content="#7c3aed">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Strangerly">
+<meta property="og:title" content="Strangerly — Talk to a random stranger">
+<meta property="og:description" content="Anonymous text chat with a random stranger. No sign up.">
+<meta property="og:url" content="https://strangerbond.onrender.com/">
+<meta property="og:image" content="https://strangerbond.onrender.com/logo.png">
+<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="Strangerly — Talk to a random stranger">
+<meta name="twitter:image" content="https://strangerbond.onrender.com/logo.png">
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -34,7 +46,9 @@ html[data-theme="light"] body{background:
   radial-gradient(820px 460px at -12% 18%,rgba(124,58,237,.55),transparent 68%),
   radial-gradient(620px 420px at 55% 108%,rgba(59,130,246,.42),transparent 70%),
   linear-gradient(165deg,#e9d5ff,#ffd6e8 52%,#d7e3ff)}
-.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0;animation:drift 14s ease-in-out infinite alternate}
+/* v23 keyboard-stable bg: layer sized to large viewport (lvh ignores keyboard), so petals/blobs never shrink, jump or bunch up when keyboard opens */
+#bgFx{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;overflow:hidden;pointer-events:none;z-index:0}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0;animation:drift 14s ease-in-out infinite alternate}
 .blob.b1{width:340px;height:340px;background:rgba(236,72,153,.35);top:-120px;right:-80px}
 .blob.b2{width:400px;height:400px;background:rgba(124,58,237,.4);bottom:-160px;left:-120px;animation-delay:-6s}
 html[data-theme="light"] .blob{opacity:.8}
@@ -46,8 +60,9 @@ html[data-theme="light"] .card,html[data-theme="light"] .feat,html[data-theme="l
 html[data-theme="light"] .pill,html[data-theme="light"] .icon-btn,html[data-theme="light"] .sys{backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
 html[data-theme="light"] .sheet,html[data-theme="light"] .menu-pop,html[data-theme="light"] .react-bar,html[data-theme="light"] .toast{backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-40px,50px) scale(1.12)}}
-.petal{position:fixed;top:-4vh;z-index:0;pointer-events:none;opacity:.55;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(112vh) rotate(320deg)}}
+.petal{position:absolute;top:-44px;z-index:0;pointer-events:none;opacity:.55;animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translateY(calc(100vh + 88px)) rotate(320deg)}}
+@supports(height:100lvh){@keyframes fall{to{transform:translateY(calc(100lvh + 88px)) rotate(320deg)}}}
 #app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;max-width:1180px;margin:0 auto;padding:0 10px}
 header.top{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 2px 3px;flex:none}
 .logo{font-size:16px;font-weight:900;letter-spacing:-.4px;cursor:pointer;white-space:nowrap;line-height:1.15}
@@ -112,8 +127,9 @@ html[data-theme="light"] .chip-row .row-label{color:var(--pink)}
 .remove-btn:hover{color:#f87171;border-color:rgba(248,113,113,.5)}
 .remove-btn.sure{background:#dc2626;border-color:#dc2626;color:#fff}
 .friends-empty{text-align:center;color:var(--muted);padding:16px 8px 10px;line-height:1.6;font-size:14px}
-.footer-links{text-align:center;color:var(--faint);font-size:13px;padding:16px 0 4px;line-height:2}
-.footer-links a{color:var(--muted);text-decoration:none;cursor:pointer;margin:0 7px}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;text-align:center;color:var(--faint);font-size:13px;padding:16px 10px 4px;line-height:2;max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
+.footer-links a{color:var(--muted);text-decoration:none;cursor:pointer;margin:0 5px;white-space:nowrap}
+.footer-links>div{flex-basis:100%}
 .footer-links a:hover{color:var(--pink2)}
 .back-row{display:flex;gap:12px;align-items:center;margin:6px 0 14px}
 .back-row h2{margin:0;font-size:25px;letter-spacing:-.4px}
@@ -253,7 +269,7 @@ body[data-screen="chat"] #app{padding-top:7px}
 #screen-rules .scroll,#screen-searching .scroll,#screen-admin .scroll{max-width:780px;margin:0 auto;width:100%}
 #screen-home .scroll{max-width:1080px;margin:0 auto;width:100%}
 #chatCard{position:relative}
-#chatCard::after{content:"💬 Strangerly";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-8deg);font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-1px;white-space:nowrap;color:var(--text);opacity:.055;pointer-events:none;z-index:0}
+#chatCard::after{content:"💬 Strangerly";position:absolute;left:50%;top:52%;top:calc(50vh - 8px);top:calc(50lvh - 8px);transform:translate(-50%,-50%) rotate(-8deg);font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-1px;white-space:nowrap;color:var(--text);opacity:.055;pointer-events:none;z-index:0}
 html[data-theme="light"] #chatCard::after{opacity:.07;color:#7c3aed}
 #messages{position:relative;z-index:1}
 .chat-head,.composer,#replyBar{position:relative;z-index:2}
@@ -307,7 +323,7 @@ body{transition:background .25s,color .2s}
 /* While keyboard is moving: drop expensive blur/shadow/ambient motion */
 body.kb-anim #chatCard,body.kb-anim .card,body.kb-anim .pill,body.kb-anim .icon-btn,body.kb-anim .sys{backdrop-filter:none;-webkit-backdrop-filter:none}
 body.kb-anim #chatCard{box-shadow:none}
-body.kb-anim .blob,body.kb-anim .petal,body.kb-anim .spark{animation-play-state:paused}
+body.kb-anim .blob,body.kb-anim .spark{animation-play-state:paused}/* petals keep falling: transform-only, cheap, and pausing made them freeze visibly at the top */
 @media(prefers-reduced-motion:reduce){.blob,.petal,.spark{animation:none}.screen.active,.msg,.sys,.ice{animation-duration:.01s}}
 
 /* v20 desktop chat: brand header back on top (phone chat stays headerless) */
@@ -384,13 +400,34 @@ details.faq{padding:16px 20px;margin-bottom:12px}details.faq summary{font-weight
 .feedback-cat{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 #fbMessage{min-height:130px}
 select{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:13px 15px;font:inherit}
+
+/* v24 logo mascot + avatar ring (screenshot style) */
+.logo{display:flex;align-items:center;gap:8px}
+.logo-mark{width:34px;height:34px;flex:none;border-radius:10px;box-shadow:0 8px 20px rgba(168,85,247,.45);animation:bob 3.2s ease-in-out infinite}
+.logo-txt{display:flex;flex-direction:column}
+body[data-screen="chat"] .logo-mark{width:38px;height:38px}
+#chatCard::after{content:none}
+.chat-watermark{position:absolute;left:50%;top:52%;top:calc(50vh - 8px);top:calc(50lvh - 8px);transform:translate(-50%,-50%) rotate(-8deg);display:flex;align-items:center;gap:12px;font-size:clamp(34px,7vw,58px);font-weight:900;letter-spacing:-1px;white-space:nowrap;color:var(--text);opacity:.06;pointer-events:none;z-index:0}
+.chat-watermark .logo-mark{width:clamp(44px,8vw,68px);height:clamp(44px,8vw,68px);animation:none;box-shadow:none}
+html[data-theme="light"] .chat-watermark{opacity:.09;color:#7c3aed}
+.ava-ring{position:relative;flex:none;width:40px;height:40px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#ec4899,#a855f7);box-shadow:0 6px 16px rgba(236,72,153,.4);display:flex;align-items:center;justify-content:center}
+.ava-ring .ava{width:100%;height:100%;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden;line-height:1}
+html[data-theme="light"] .ava-ring .ava{background:rgba(255,255,255,.75)}
+.ava-dot{position:absolute;right:0;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2.5px solid var(--bg2);z-index:2}
+html[data-theme="light"] .ava-dot{border-color:#fff}
+.cat-ava{width:88%;height:88%;display:block}
+.friend-ava .cat-ava,.avatars .cat-ava{width:26px;height:26px;display:inline-block;vertical-align:middle}
+.big-ava .cat-ava{width:64px;height:64px;margin:0 auto}
+.typing-ava2 .cat-ava{width:24px;height:24px;display:inline-block;vertical-align:middle}
+#searchAva .cat-ava{width:72px;height:72px}
+@media(max-width:560px){.logo-mark{width:30px;height:30px}.ava-ring{width:37px;height:37px}}
 </style>
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div>
+<div id="bgFx" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div></div>
 <div id="app">
  <header class="top">
-  <div class="logo" id="logoHome">💬 <span class="grad">Strangerly</span><small>MEET · CHAT · CONNECT</small></div>
+  <div class="logo" id="logoHome"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee4899"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgHead)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#4c1d95"/><circle cx="34.5" cy="18" r="2" fill="#4c1d95"/><circle cx="26.5" cy="24" r="1" fill="#ec4899"/><circle cx="30.5" cy="24" r="1" fill="#ec4899"/><circle cx="34.5" cy="24" r="1" fill="#ec4899"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#ec4899"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span class="logo-txt"><span class="grad">Strangerly</span><small>MEET · CHAT · CONNECT</small></span></div>
   <div class="top-right">
    <span class="pill"><span class="dot"></span> <b id="onlineCount">…</b> online</span>
    <button class="icon-btn" id="friendsTopBtn" title="Friends">👥 <span id="friendsCount">0</span></button>
@@ -441,7 +478,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
     </div>
    </div>
    <div class="footer-links">
-    <a data-page="about">About</a>·<a data-policy="respect">Respect</a>·<a data-policy="help">Help</a>·<a data-policy="safety">Safety</a>·<a data-policy="terms">Terms</a>·<a data-policy="privacy">Privacy</a>·<a data-policy="feedback">Feedback</a>·<a data-policy="protect">Protect my details</a>·<a data-policy="transparency">Transparency</a>·<a data-policy="updates">Updates</a>·<a data-policy="faq">FAQ</a>·<a data-policy="fakes">Spot fakes</a>·<a id="adminLink">Admin</a>
+    <a data-page="about">About</a>·<a data-policy="respect">Respect</a>·<a data-policy="help">Help</a>·<a data-policy="safety">Safety</a>·<a data-policy="terms">Terms</a>·<a data-policy="privacy">Privacy</a>·<a data-policy="feedback">Feedback</a>
     <div>Strangerly © 2026 · 18+ only · Be kind</div>
    </div>
   </div>
@@ -502,10 +539,11 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
  <!-- CHAT -->
  <section class="screen" id="screen-chat">
   <div id="chatCard">
+   <div class="chat-watermark" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgWm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee4899"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><rect x="1.3" y="1.3" width="61.4" height="61.4" rx="16" fill="url(#lgWm)"/><ellipse cx="20" cy="5" rx="16" ry="11" fill="#fff" opacity=".14"/><path d="M30 44v10l11-9z" fill="#fff"/><rect x="23" y="29" width="25" height="18" rx="8" fill="#fff"/><path d="M24 26v8l9-7z" fill="#fff"/><rect x="17" y="9" width="27" height="20" rx="9" fill="#fff"/><circle cx="26.5" cy="18" r="2" fill="#4c1d95"/><circle cx="34.5" cy="18" r="2" fill="#4c1d95"/><circle cx="26.5" cy="24" r="1" fill="#ec4899"/><circle cx="30.5" cy="24" r="1" fill="#ec4899"/><circle cx="34.5" cy="24" r="1" fill="#ec4899"/><path d="M35.5 42.5s-6.2-4-6.2-8.2a3.5 3.5 0 0 1 6.2-2.3 3.5 3.5 0 0 1 6.2 2.3c0 4.2-6.2 8.2-6.2 8.2z" fill="#ec4899"/><path d="M51 9l1.2 2.8L55 13l-2.8 1.2L51 17l-1.2-2.8L47 13l2.8-1.2z" fill="#fff"/></svg><span>Strangerly</span></div>
    <div class="chat-head">
     <div class="who">
      <button class="icon-btn" id="chatBack" title="Back">←</button>
-     <div class="ava" id="partnerAva">🦊</div>
+     <div class="ava-ring"><div class="ava" id="partnerAva">🐱</div><span class="ava-dot" title="Online"></span></div>
      <div><div class="name" id="partnerName">Your stranger</div><div class="status" id="partnerStatus">🌍 Somewhere</div></div>
     </div>
     <div class="head-btns">
@@ -563,7 +601,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <li><b>নিষেধ:</b> কোনো ধর্ম, অঞ্চল বা সম্প্রদায় নিয়ে গালি ও ঘৃণা, পবিত্র বিষয় নিয়ে ঠাট্টা, হুমকি, কারো ঠিকানা খোঁজা বা ছড়ানো।</li>
    <li><b>কী হয়:</b> বার্তা যায় না, সতর্কতা আসে, বারবার হলে ব্যান — গুরুতর ঘৃণা বা হুমকির জন্য স্থায়ী ব্যান।</li>
    <li><b>ভুল মনে হলে:</b> <span class="inline-link" data-policy="feedback">Feedback</span> পেজে লিখুন, আমরা দেখব।</li></ul></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- TERMS -->
@@ -596,7 +634,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <p>Each address has its own job, so your message reaches the right place:</p>
    <span class="contact-email"></span><span class="report-email"></span><span class="support-email"></span>
    <p>Or use the <span class="inline-link" data-policy="feedback">Feedback</span> page — no account needed.</p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- PRIVACY -->
@@ -621,7 +659,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <li><b>Saved chats</b> download to your own device only. We cannot see or delete your copy — keep it private.</li></ul></div>
   <div class="card policy-card"><h3>Honest note about storage</h3><p>Strangerly currently runs on a free hosting tier with temporary storage. Reports, bans, feedback and settings are kept while the server runs, but may reset when it restarts or is redeployed. When Strangerly moves to permanent storage, this page will say so.</p>
    <p>Questions? Use the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- SAFETY -->
@@ -634,9 +672,9 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <li>Never send money, gift cards or codes to anyone you meet here.</li>
    <li>Be careful with links — Strangerly never asks you to log in anywhere.</li></ul></div>
   <div class="card policy-card"><h3>If someone crosses a line</h3><p>Use <b>Report</b> or <b>Block</b> in the ⋮ menu. Reports are reviewed by the admin and repeat offenders are banned. You can also tap <b>Next</b> and leave any chat instantly — you never owe a stranger your time.</p>
-   <p>Someone spreading your number or account? Ask us to block it on the <span class="inline-link" data-policy="protect">Protect my details</span> page. Curious how filtering, warnings, bans and appeals work? Take the <span class="inline-link" data-policy="walkthrough">Safety walkthrough</span>.</p>
+   <p>Someone spreading your number or account? Ask us to block it on the <span class="inline-link" data-policy="protect">Protect my details</span> page. Curious how filtering, warnings, bans and appeals work? Take the <span class="inline-link" data-policy="walkthrough">Safety walkthrough</span> and see our <span class="inline-link" data-policy="transparency">Transparency</span> numbers.</p>
    <div class="policy-note">🚨 In immediate danger, call <b>999</b>. If you ever feel like harming yourself, please call 999 or tell someone you trust — you are not alone. 💗</div></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- HELP -->
@@ -651,7 +689,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <li><b>Next</b> asks “Sure?” before finding a new stranger.</li>
    <li>The ⋮ menu holds report, block, save chat, sound and theme.</li></ul></div>
   <div class="card policy-card"><h3>Friends without sign-up</h3><p>Your friends are tied to a secret code in your browser. Copy your <b>backup code</b> from the home page to restore friends on another phone. Clearing browser data without the code means starting fresh.</p>
-   <p>Still stuck? Tell us on the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
+   <p>Still stuck? Check the <span class="inline-link" data-policy="faq">FAQ</span>, see what's new on <span class="inline-link" data-policy="updates">Updates</span>, learn to <span class="inline-link" data-policy="fakes">spot fakes</span>, or tell us on the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
   <div class="card policy-card"><h3>🚩 Report something serious</h3>
    <p>For things the in-chat Report button cannot cover — a serious threat, or someone from here contacting you elsewhere — tell us here. Include roughly when the chat happened.</p>
    <div class="label">WHEN DID IT HAPPEN?</div>
@@ -662,7 +700,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <input type="text" id="hrContact" maxlength="120" placeholder="Only if you want a reply" autocomplete="off">
    <button class="big-btn" id="hrSend">Send report 🚩</button>
    <p><span class="report-email"></span></p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- FEEDBACK -->
@@ -686,7 +724,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <button class="big-btn" id="fbSend">Send feedback 💌</button>
    <p style="text-align:center;font-size:13px">No account needed. We only see what you write here.</p>
   </div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
 
@@ -706,7 +744,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <button class="big-btn" id="protectSend">Protect this detail 🛡️</button>
    <p style="text-align:center;font-size:13px">Sharing someone else's details to harm them may be a crime — we cooperate with authorities when the law requires it.</p>
   </div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- APPEAL -->
@@ -724,7 +762,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <input type="text" id="appealContact" maxlength="120" placeholder="Only if you want a reply" autocomplete="off">
    <button class="big-btn" id="appealSend">Send appeal ⚖️</button>
   </div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- WALKTHROUGH -->
@@ -737,7 +775,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
   <div class="card policy-card"><div class="step"><span class="step-n">3</span><div><h3>A warning before a ban</h3><p>Repeated strikes first bring a warning page. Keep breaking the rules after that and the ban follows — every ban has a Ban ID.</p></div></div></div>
   <div class="card policy-card"><div class="step"><span class="step-n">4</span><div><h3>The quiet zone</h3><p>Accounts with many strikes may be matched only with each other for a while, so kind strangers are left in peace.</p></div></div></div>
   <div class="card policy-card"><div class="step"><span class="step-n">5</span><div><h3>Appeals are read</h3><p>Banned by mistake? Appeal with your Ban ID on the <span class="inline-link" data-policy="appeal">ban appeal</span> page. The admin can lift a ban at any time.</p></div></div></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- TRANSPARENCY -->
@@ -748,7 +786,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <p>Live counts from Strangerly itself — no names, no chats, just totals. They reset if the free server restarts; when we move to permanent storage, this page will say so.</p></div>
   <div class="stat-grid" id="transparencyStats"></div>
   <div class="card policy-card" style="margin-top:14px"><h3>How to read this</h3><p><b>Blocked</b> counts messages the filter stopped. <b>Reports</b> and <b>danger alerts</b> go to the admin. <b>Active bans</b> are people currently kept out. We publish totals only — never who, never what was said.</p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- UPDATES -->
@@ -757,17 +795,17 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>Strangerly<br><span class="grad-text">keeps growing</span></h2></div>
   <div class="card policy-card"><h3>20 December 2026 — Safety &amp; openness</h3><ul>
-   <li>Protect my details: block anyone sharing your number or account.</li>
+   <li><span class="inline-link" data-policy="protect">Protect my details</span>: block anyone sharing your number or account.</li>
    <li>Phone numbers never send; links and socials stay private in stranger chats.</li>
    <li>Ban IDs, a ban appeal page, a warning before a ban, and the quiet zone.</li>
-   <li>Safety walkthrough, transparency numbers, FAQ and Spot fakes pages.</li>
+   <li><span class="inline-link" data-policy="walkthrough">Safety walkthrough</span>, <span class="inline-link" data-policy="transparency">transparency numbers</span>, <span class="inline-link" data-policy="faq">FAQ</span> and <span class="inline-link" data-policy="fakes">Spot fakes</span> pages.</li>
    <li>A tiny human check before matching, and danger alerts for serious threats.</li></ul></div>
   <div class="card policy-card"><h3>20 December 2026 — Friends &amp; country</h3><ul>
    <li>Friend requests with the + button, a friends list with remove, no sign-up.</li>
    <li>Your stranger's country under their name; active count in chat.</li>
    <li>Icebreaker questions, star ratings, Sent / Seen, swipe-to-reply.</li></ul></div>
   <div class="card policy-card"><h3>20 December 2026 — Hello, Strangerly</h3><p>Anonymous text chat with nicknames and animal avatars, Bangladesh-only or worldwide matching, interests, darkish premium dark mode and glass light mode.</p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- FAQ -->
@@ -782,7 +820,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
   <details class="card faq"><summary>I was banned. What now?</summary><p>Your ban screen shows a Ban ID. Appeal on the <span class="inline-link" data-policy="appeal">ban appeal</span> page — every appeal is read by a person.</p></details>
   <details class="card faq"><summary>Are my chats stored?</summary><p>No. Chats pass through and are gone when they end, unless reported or saved by you to your own device. See the <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</p></details>
   <details class="card faq"><summary>Why a tiny maths question?</summary><p>It is a light human check that keeps bots out. You solve it once per visit.</p></details>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
  <!-- FAKES -->
@@ -796,7 +834,7 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
    <li>We never ask for your phone number, password or codes.</li>
    <li>If a “Strangerly” page asks for money or personal details, leave it and tell us via <span class="inline-link" data-policy="feedback">Feedback</span>.</li></ul>
    <p><span class="contact-email"></span></p></div>
-  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a><a data-policy="protect">Protect my details</a><a data-policy="appeal">Ban appeal</a><a data-policy="walkthrough">Safety walkthrough</a><a data-policy="transparency">Transparency</a><a data-policy="updates">Updates</a><a data-policy="faq">FAQ</a><a data-policy="fakes">Spot fakes</a></div>
+  <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
 
 <!-- ADMIN -->
@@ -851,8 +889,8 @@ select{width:100%;background:var(--input);border:1px solid var(--border);color:v
 
 <!-- friend request dialogue -->
 <div class="sheet" id="friendSheet">
- <div class="big-ava" id="friendSheetAva">🦊</div>
- <h3 id="friendSheetTitle">kitsune44 wants to be friends 💗</h3>
+ <div class="big-ava" id="friendSheetAva">🐱</div>
+ <h3 id="friendSheetTitle">Ren21 wants to be friends 💗</h3>
  <p>Accept, and you two can chat again anytime — even after this chat ends. No sign up needed.</p>
  <div class="row"><button class="ghost-btn" id="friendDecline">Decline</button>
  <button class="big-btn" id="friendAccept" style="margin-top:0">Accept 💗</button></div>
@@ -972,6 +1010,10 @@ let partner=null, demo=false, demoTimer=null, chatLog=[], replyTarget=null, rate
 let partnerIsFriend=false, friendReqPending=null; // identity with an outgoing request awaiting reply
 let icebreakers=['Cha naki coffee?','Bristi valo lage naki rod?','Biriyani naki khichuri?'];
 const AVATARS=['🦊','🐱','🐰','🐺','🐼','🦁','🐸','🦄','🐯','🐨','🦉','🐙'];
+const CAT_SVG='<svg class="cat-ava" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22 18 8l12 8z" fill="#9aa3ad"/><path d="M50 22 46 8 34 16z" fill="#9aa3ad"/><path d="M17 19l2-7 7 5z" fill="#f9a8d4"/><path d="M47 19l-2-7-7 5z" fill="#f9a8d4"/><circle cx="32" cy="36" r="21" fill="#aeb6bf"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#d7dce1"/><circle cx="24" cy="34" r="2.6" fill="#1f2937"/><circle cx="40" cy="34" r="2.6" fill="#1f2937"/><path d="M29 41h6l-3 3.4z" fill="#ec4899"/><path d="M32 44.4c0 2.4-3.4 2.8-5 .8M32 44.4c0 2.4 3.4 2.8 5 .8" stroke="#4b5563" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8 38h11M10 44l10-2M56 38H45M54 44l-10-2" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function avaHTML(a){return a==='🐱'?CAT_SVG:(a||'🦊')}
+function setAva(el,a){if(el)el.innerHTML=avaHTML(a)}
+
 const INTERESTS=['Anime','Music','Cricket','Gaming','Movies','Study','Memes','Travel','Books','Football','Cooking','Art'];
 const REASONS=['Spam, ads or selling','Bot or AI','Abuse or harassment','Underage or unsafe','Sexual content','Other'];
 const REACTS=['❤️','😂','😮','😢','👍','🔥'];
@@ -1029,8 +1071,8 @@ function scheduleDraftCheck(){clearTimeout(draftCheckTimer);
 
 // petals
 for(let i=0;i<10;i++){const p=document.createElement('div');p.className='petal';p.textContent='🌸';
- p.style.left=(Math.random()*100)+'vw';const ps=(13+Math.random()*11);p.style.fontSize=ps+'px';p.style.setProperty('--petal-size',ps+'px');
- p.style.animationDuration=(13+Math.random()*14)+'s';p.style.animationDelay=(-Math.random()*16)+'s';document.body.appendChild(p)}
+ p.style.left=(Math.random()*100)+'%';const ps=(13+Math.random()*11);p.style.fontSize=ps+'px';p.style.setProperty('--petal-size',ps+'px');
+ p.style.animationDuration=(13+Math.random()*14)+'s';p.style.animationDelay=(-Math.random()*16)+'s';document.getElementById('bgFx').appendChild(p)}
 
 function applyTheme(){document.documentElement.dataset.theme=theme;const ic=theme==='dark'?'☀️':'🌙';$('themeBtn').textContent=ic;store.set('sb-theme',theme)}
 applyTheme();
@@ -1054,7 +1096,7 @@ $('logoHome').onclick=()=>show('home');
 
 // profile UI
 $('nickInput').value=profile.nickname||'';
-AVATARS.forEach(a=>{const b=document.createElement('button');b.textContent=a;if(a===profile.avatar)b.classList.add('sel');
+AVATARS.forEach(a=>{const b=document.createElement('button');b.innerHTML=avaHTML(a);b.title=a;if(a===profile.avatar)b.classList.add('sel');
  b.onclick=()=>{profile.avatar=a;document.querySelectorAll('#avatarPicker button').forEach(x=>x.classList.toggle('sel',x===b));saveProfile()};$('avatarPicker').appendChild(b)});
 function syncChips(){document.querySelectorAll('.chip[data-group]').forEach(c=>c.classList.toggle('sel',profile[c.dataset.group]===c.dataset.val))}
 document.querySelectorAll('.chip[data-group]').forEach(c=>c.onclick=()=>{profile[c.dataset.group]=c.dataset.val;syncChips();saveProfile()});
@@ -1080,7 +1122,7 @@ function renderFriends(){
  friends.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(f=>{
   const row=document.createElement('div');row.className='friend-row';
   const on=friendsOnline.has(f.identity);
-  row.innerHTML='<div style="display:flex;gap:11px;align-items:center;min-width:0"><span class="friend-ava">'+f.avatar+'<span class="presence'+(on?' on':'')+'"></span></span>'+
+  row.innerHTML='<div style="display:flex;gap:11px;align-items:center;min-width:0"><span class="friend-ava">'+avaHTML(f.avatar)+'<span class="presence'+(on?' on':'')+'"></span></span>'+
    '<span style="min-width:0"><b></b><br><small style="color:var(--muted)"></small></span></div>';
   row.querySelector('b').textContent=f.nickname;
   row.querySelector('small').textContent=(f.country?countryLabel(f.country)+' · ':'')+(on?'Online now':(f.last||'No messages yet'));
@@ -1148,6 +1190,7 @@ $('hrSend').onclick=()=>{const m=$('hrMessage').value.trim();
  $('hrSend').disabled=true;$('hrSend').textContent='Sending…'};
 // direct routes /protect /appeal /transparency …
 (function(){const r=location.pathname.replace('/','');
+ if(r==='admin'||location.hash==='#admin'){show('admin');return}
  if(POLICY_SCREENS.includes(r)){policyReturn='home';show(r);
   setTimeout(()=>openPolicyHook(r),600)}})();
 let fbCategory='Idea';
@@ -1231,7 +1274,7 @@ socket.on('friend-request-sent',()=>{if(partner)friendReqPending=partner.identit
 socket.on('friend-added',d=>{addFriend(d);toast('You and '+d.nickname+' are friends now 💗')});
 socket.on('friend-declined',()=>{friendReqPending=null;updateFriendBtn();toast('They said not this time 🌸')});
 socket.on('friend-offer',()=>toast('Nice chat! Tap + to stay friends 💗'));
-socket.on('friend-invite',d=>{pendingInvite=d;$('inviteAva').textContent=d.profile.avatar;
+socket.on('friend-invite',d=>{pendingInvite=d;setAva($('inviteAva'),d.profile.avatar);
  $('inviteTitle').textContent=d.profile.nickname+' wants to chat 💬';openSheet('inviteSheet');beep()});
 socket.on('invite-sent',()=>toast('Invite sent 💌'));
 socket.on('invite-offline',()=>toast('That friend is offline right now'));
@@ -1270,7 +1313,7 @@ $('pairBtn').onclick=()=>{saveProfile();
  if(!captchaDone){const v=Number($('captchaInput').value);
   if(captchaAnswer===null||v!==captchaAnswer){toast('Solve the tiny sum first 🤖');
    $('captchaInput').focus();return}captchaDone=true}
- $('searchAva').textContent=profile.avatar;show('searching');
+ setAva($('searchAva'),profile.avatar);show('searching');
  socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)});armDemoFallback()};
 function armDemoFallback(){clearTimeout(demoTimer);
  demoTimer=setTimeout(()=>{if($('screen-searching').classList.contains('active'))startDemo()},9000)}
@@ -1284,7 +1327,7 @@ function beginChat(d){
  partnerIsFriend=!!d.friend;
  if(!partner||friendReqPending!==partner.identity)friendReqPending=null;
  updateFriendBtn();
- $('partnerAva').textContent=partner.avatar;$('partnerName').textContent=partner.nickname;
+ setAva($('partnerAva'),partner.avatar);$('partnerName').textContent=partner.nickname;
  setPartnerCountry();
  $('messages').innerHTML='';show('chat');
  sysPill(d.friend?'Chatting with your friend 💗':'You are now chatting with a random stranger. Say hi! 👋');
@@ -1349,7 +1392,7 @@ function showTyping(v){hideTyping();if(!v)return;
  $('partnerAva').classList.add('typing-ava');
  $('partnerStatus').textContent='typing…';
  const row=document.createElement('div');row.className='typing-row';row.id='typingRow';
- row.innerHTML='<span class="typing-ava2">'+(partner?partner.avatar:'🦊')+'</span><span class="typing-bubble"><i></i><i></i><i></i></span>';
+ row.innerHTML='<span class="typing-ava2">'+avaHTML(partner?partner.avatar:'🐱')+'</span><span class="typing-bubble"><i></i><i></i><i></i></span>';
  $('messages').appendChild(row);scrollMsgs()}
 function hideTyping(){const r=$('typingRow');if(r)r.remove();
  $('partnerAva').classList.remove('typing-ava');
@@ -1426,7 +1469,7 @@ $('friendReqBtn').onclick=()=>{if(!partner)return;
    toast('You and '+p.nickname+' are friends now 💗')},900);toast('Friend request sent 💌');return}
  socket.emit('friend-request')};
 function showFriendSheet(name,ava,onAccept,onDecline){
- $('friendSheetAva').textContent=ava;$('friendSheetTitle').textContent=name+' wants to be friends 💗';
+ setAva($('friendSheetAva'),ava);$('friendSheetTitle').textContent=name+' wants to be friends 💗';
  openSheet('friendSheet');beep();
  $('friendAccept').onclick=()=>{closeSheets();onAccept()};
  $('friendDecline').onclick=()=>{closeSheets();onDecline()}}
@@ -1474,14 +1517,14 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
   clearTimeout(nextArmTimer);nextArmTimer=setTimeout(disarmNext,3500);return}
  disarmNext();
  if(demo){startDemo(true);return}
- socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();$('searchAva').textContent=profile.avatar;show('searching');
+ socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
  socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)});armDemoFallback()};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
 $('leaveYes').onclick=()=>{closeSheets();if(!demo)socket.emit('end');demo=false;partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 
 // ---------- demo stranger ----------
 const DEMOS=[
- {nickname:'kitsune44',avatar:'🦊',lines:['hii 👋','ki khobor?','what\'s your fav anime?','ami to naruto diye shuru korechilam 😄','tumi ki koro sara din?','cha khaba naki coffee?']},
+ {nickname:'Ren21',avatar:'🐱',lines:['hii 👋','ki khobor?','what\'s your fav anime?','ami to naruto diye shuru korechilam 😄','tumi ki koro sara din?','cha khaba naki coffee?']},
  {nickname:'Nana19',avatar:'🐰',lines:['hello!','valo acho to? 😊','ajke weather ta ki sundor na?','ami gaan shunte khub valobashi','tomar priyo gaan konta?']},
  {nickname:'Luna80',avatar:'🦄',lines:['hey stranger ✨','kotha theke bolcho?','ami boi porte valobashi','last kon boi porcho?','biriyani naki khichuri, bolo to?']}];
 let demoIdx=0,demoLine=0;
@@ -1497,7 +1540,6 @@ function demoReply(){const d=DEMOS[(demoIdx-1+DEMOS.length)%DEMOS.length];
  setTimeout(()=>{demoSay(d.lines[demoLine%d.lines.length]);demoLine++},700+Math.random()*900)}
 
 // ---------- admin ----------
-$('adminLink').onclick=()=>show('admin');
 $('adminLoginBtn').onclick=()=>socket.emit('admin-login',{password:$('adminPass').value});
 $('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click()});
 socket.on('admin-denied',()=>toast('Wrong admin password ⛔'));

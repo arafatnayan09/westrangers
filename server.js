@@ -14,7 +14,9 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes'].forEach(r=>app.get(r,(req,res)=>res.sendFile(path.join(__dirname,'index.html'))));
+['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes','/admin'].forEach(r=>app.get(r,(req,res)=>res.sendFile(path.join(__dirname,'index.html'))));
+app.get('/logo.png',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
+app.get('/favicon.ico',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
 app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
 
 const DATA_FILE = path.join(__dirname, 'data.json');
