@@ -780,9 +780,119 @@
   .screen{height:100%;min-height:0;overflow:hidden}
   .scroll{overflow:hidden!important;min-height:0}
   #msgs{flex:1;min-height:0;overflow-y:auto}
+
+  /* ---------- clear back navigation ---------- */
+  .back-btn{display:inline-flex;align-items:center;gap:7px;flex:none;border:1px solid var(--line-strong);
+    background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px 10px 13px;
+    font-size:15px;font-weight:750;line-height:1;cursor:pointer;transition:border-color .2s,background .2s}
+  .back-btn:hover{border-color:var(--accent)}
+  .back-btn:active{transform:scale(.96)}
+  .back-btn .arr{font-size:18px;line-height:1}
+  .nav-top{align-self:stretch;display:flex;justify-content:flex-start;flex:none}
+  #searching .nav-top{position:absolute;top:14px;left:14px;right:auto;z-index:5}
+  #searching{position:relative}
+  .chat-back{width:42px;height:42px;flex:none}
+  .chat-head{gap:10px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .sheet-head h3{flex:1;min-width:0}
+  .x-btn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-strong);
+    background:var(--overlay-2);color:var(--ink);font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer}
+  .x-btn:hover{border-color:var(--accent)}
+  .x-btn:active{transform:scale(.94)}
+  .modal,.report-sheet{position:relative}
+  .modal>.x-btn,.report-sheet>.x-btn{position:absolute;top:16px;right:16px;z-index:2}
+  .modal h3,.report-sheet h3{padding-right:48px}
+
+  /* ===== v12: natural fit — nothing clipped =====
+     Home/rules/searching grow with content and the page scrolls
+     only when taller than the viewport. Chat stays fixed-height
+     with internal message scrolling. */
+  html{height:auto}
+  body{height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+  #app{height:auto;max-height:none;min-height:100dvh}
+  .screen{height:auto;min-height:100dvh;overflow:visible}
+  .scroll{overflow:visible!important;flex:none;min-height:0}
+  #home .hero{flex:none;min-height:0;overflow:hidden}
+  #home .footer{flex:none}
+  #home .fineprint{display:block}
+  #rules .note{display:block}
+  #rules .scroll{display:flex;flex-direction:column;gap:9px}
+  #rules .scroll>*{flex:none}
+  #searching{min-height:100dvh}
+  /* chat: fixed viewport height, messages scroll inside */
+  body[data-screen="chat"]{height:100dvh;overflow:hidden}
+  body[data-screen="chat"] #app{height:100dvh;max-height:100dvh;min-height:0}
+  #chat{height:100dvh;min-height:0;overflow:hidden}
+  #msgs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  /* ===== v13: comfortable, slight scroll only =====
+     Modest tightening from v12: breathing room stays, content is
+     never cut, home/rules end just past one screen on small
+     phones (a short scroll), chat stays fixed internally. */
+  #home{padding:10px 14px 6px}
+  #home .topbar{padding:0 2px 8px}
+  #home .icon-btn{width:44px;height:44px}
+  #home .hero{padding:clamp(18px,2.6dvh,28px) clamp(20px,5vw,34px)}
+  #home .logo{width:clamp(50px,7dvh,68px)}
+  #home .hero-art{max-height:17.5dvh;width:auto;max-width:min(340px,84%);margin:6px auto 0}
+  #home .brand{margin:10px 0 7px}
+  #home .hero h1{font-size:clamp(36px,5.4dvh,54px);line-height:1.04}
+  #home .tagline{font-size:clamp(15.5px,2dvh,18px);margin-top:12px;line-height:1.52}
+  #home .online-row{margin:15px 0 16px}
+  #home .start-btn{padding:16px;font-size:19px}
+  #home .arrow-btn{width:58px}
+  #home .demo-link{margin-top:12px}
+  #home .zero{margin:17px 0 11px}
+  #home .zero span{padding:8px 18px}
+  #home .checks{font-size:14.5px;gap:6px 20px}
+  #home .fineprint{font-size:13.5px;line-height:1.58;margin-top:13px}
+  #home .footer{padding:11px 4px 4px}
+  #rules{padding:10px 14px 10px}
+  #rules .back-row{padding:2px 2px 9px}
+  #rules .back-row h2{font-size:clamp(26px,3.8dvh,32px)}
+  #rules .scroll{gap:8px}
+  #rules .rules-card{padding:4px 16px}
+  #rules .rule{padding:6.5px 0;gap:11px}
+  #rules .rule p{font-size:14px;line-height:1.4;padding-top:2px}
+  #rules .tag{min-width:92px;font-size:10px;padding:6px 6px}
+  #rules .note{font-size:13.5px;line-height:1.5;margin:0 4px}
+  #rules .meet-card{padding:14px 16px}
+  #rules .meet-card h3{margin-bottom:11px;font-size:15.5px}
+  #rules .scope{padding:12px 6px;font-size:15px}
+  #rules .interest-row{margin-top:10px;padding:10px 13px}
+  #rules .interest-row b{font-size:15.5px}
+  #rules .interest-row small{font-size:12.5px}
+  #rules .add-btn{padding:10px 22px}
+  #rules .preset-chips{margin-top:8px}
+  #rules .preset-chip{padding:6px 11px;font-size:13px}
+  #rules .interest-hint{margin-top:8px}
+  #rules .interest-input{margin-top:10px}
+  #rules .agree{padding:12px 16px;font-size:15px;line-height:1.48}
+  #rules .big-start{padding:15px;font-size:18.5px;margin-top:0}
+  #rules .scroll>div:last-child{height:6px!important}
+  #searching{padding:18px}
+  #searching .orbit{width:min(200px,27dvh);height:min(200px,27dvh)}
+  #searching h2{margin-top:24px;font-size:clamp(23px,3.4dvh,28px)}
+  #searching .cancel-btn{margin-top:26px;padding:14px 48px}
+  @media (min-width:980px){
+    #home{padding:18px 34px 10px}
+    #home .hero{padding:34px 50px 30px}
+    #home .hero h1{font-size:clamp(44px,7.2dvh,64px)}
+    #home .hero-art{max-height:40dvh}
+    #home .zero{margin-top:20px}
+    #rules{padding:16px 30px 14px}
+    #rules .rule{padding:7px 0}
+    #rules .rule p{font-size:15.5px}
+  }
+  @media (max-height:700px){
+    #home .hero-art{max-height:15dvh}
+    #home .fineprint{display:block}
+    #rules .rule{padding:6px 0}
+    #rules .rule p{font-size:13.5px}
+  }
 </style>
 </head>
-<body>
+<body data-screen="home">
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div id="app">
 
@@ -836,7 +946,7 @@
   <!-- HOUSE RULES -->
   <section class="screen" id="rules">
     <div class="back-row">
-      <button class="icon-btn" id="backHome" aria-label="Back">←</button>
+      <button class="back-btn" id="backHome" aria-label="Back to home"><span class="arr">←</span>Back</button>
       <h2>The house rules</h2>
     </div>
     <div class="scroll">
@@ -882,16 +992,18 @@
 
   <!-- SEARCHING -->
   <section class="screen" id="searching">
+    <div class="nav-top"><button class="back-btn" id="searchBack" aria-label="Back to home"><span class="arr">←</span>Back</button></div>
     <div class="orbit"><svg class="logo" viewBox="0 0 96 72" role="img" aria-label="Strangerly logo"><defs><linearGradient id="lgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7B0BE"/><stop offset="1" stop-color="#7C8798"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA2)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB2)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#7C8798"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg></div>
     <h2 id="searchTitle">Finding your stranger in Bangladesh…</h2>
     <p>Scanning the crowd for your match…</p>
-    <button class="cancel-btn" id="cancelSearch">Cancel</button>
+    <button class="cancel-btn" id="cancelSearch">← Cancel search</button>
   </section>
 
   <!-- CHAT -->
   <section class="screen" id="chat">
     <div class="menu-scrim" id="menuScrim"></div>
     <header class="chat-head glass">
+      <button class="icon-btn chat-back" id="chatBack" aria-label="Back to home" title="Back to home">←</button>
       <svg class="logo small" viewBox="0 0 96 72" role="img" aria-label="Strangerly logo"><defs><linearGradient id="lgA3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7B0BE"/><stop offset="1" stop-color="#7C8798"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA3)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB3)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#7C8798"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg>
       <div class="who">
         <b id="chatTitle">Your stranger</b>
@@ -932,6 +1044,7 @@
 <div class="react-bar" id="reactBar"></div>
 <div class="report-wrap" id="reportWrap" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
   <div class="report-sheet">
+    <button class="x-btn" id="reportCloseX" aria-label="Close">✕</button>
     <h3 id="reportTitle">🚩 Report this stranger</h3>
     <p class="sub">Tell us what happened. Submitting ends this chat right away, and you won't be paired with them again.</p>
     <div class="reason-list" id="reasonList"></div>
@@ -944,6 +1057,7 @@
 </div>
 <div class="modal-wrap" id="modalWrap">
   <div class="modal">
+    <button class="x-btn" id="modalCloseX" aria-label="Close">✕</button>
     <h3 id="modalTitle"></h3>
     <div id="modalBody"></div>
     <button class="close" id="modalClose">Close</button>
@@ -951,7 +1065,7 @@
 </div>
 
 <div class="sheet-wrap" id="friendsWrap"><div class="sheet">
-  <h3>👥 Your Strangerly friends</h3>
+  <div class="sheet-head"><h3>👥 Your Strangerly friends</h3><button class="x-btn" data-close="friendsWrap" aria-label="Close">✕</button></div>
   <p>Friends you chose to stay in touch with. Your own friend code is below — it is how a friend reaches you here.</p>
   <div class="code-box"><span id="myCode" style="flex:1"></span><button class="pill-btn" id="copyCode">Copy</button></div>
   <div id="friendList"></div>
@@ -963,14 +1077,14 @@
   <button class="close" data-close="friendsWrap">Close</button>
 </div></div>
 <div class="sheet-wrap" id="savedWrap"><div class="sheet">
-  <h3>🔖 Saved chats</h3>
+  <div class="sheet-head"><h3>🔖 Saved chats</h3><button class="x-btn" data-close="savedWrap" aria-label="Close">✕</button></div>
   <p>Chats you saved in this browser. Each one quietly disappears after 24 hours.</p>
   <div id="savedList"></div>
   <div class="transcript" id="savedView" style="display:none"></div>
   <button class="close" data-close="savedWrap">Close</button>
 </div></div>
 <div class="sheet-wrap" id="feedbackWrap"><div class="sheet">
-  <h3>💬 Feedback</h3>
+  <div class="sheet-head"><h3>💬 Feedback</h3><button class="x-btn" data-close="feedbackWrap" aria-label="Close">✕</button></div>
   <p>Tell us what happened, or what you wish Strangerly could do.</p>
   <select id="feedbackType"><option value="problem">Something is broken</option><option value="idea">I have an idea</option><option value="general">General feedback</option></select>
   <textarea id="feedbackText" rows="5" maxlength="1200" placeholder="Write it here…"></textarea>
@@ -982,11 +1096,19 @@
   <button class="close" data-close="feedbackWrap">Close</button>
 </div></div>
 <div class="sheet-wrap" id="inviteWrap"><div class="sheet">
-  <h3>✦ A friend is calling</h3>
+  <div class="sheet-head"><h3>✦ A friend is calling</h3><button class="x-btn" data-close="inviteWrap" aria-label="Close">✕</button></div>
   <p id="inviteText">One of your Strangerly friends wants to chat now.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="pill-btn primary" id="inviteAccept">Chat now</button>
     <button class="pill-btn" id="inviteDecline">Not now</button>
+  </div>
+</div></div>
+<div class="sheet-wrap" id="leaveWrap"><div class="sheet">
+  <div class="sheet-head"><h3>Leave this chat?</h3><button class="x-btn" data-close="leaveWrap" aria-label="Close">✕</button></div>
+  <p>Going back home will end this conversation. You cannot reopen it afterwards.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="pill-btn primary" id="leaveStay">Stay in chat</button>
+    <button class="pill-btn" id="leaveHome">Leave &amp; go home</button>
   </div>
 </div></div>
 <script src="/socket.io/socket.io.js"></script>
@@ -1023,6 +1145,8 @@ function show(id){
   if (id === currentScreen) return;
   const prev = $(currentScreen), next = $(id);
   currentScreen = id;
+  document.body.dataset.screen = id;
+  window.scrollTo(0,0);
   prev.classList.remove('on'); prev.classList.add('out');
   setTimeout(() => {
     prev.classList.remove('out');
@@ -1065,7 +1189,7 @@ function openPage(title, html){
   $('modalBody').innerHTML = html;
   $('modalWrap').classList.add('on');
 }
-$('modalClose').onclick = () => $('modalWrap').classList.remove('on');
+$('modalClose').onclick = $('modalCloseX').onclick = () => $('modalWrap').classList.remove('on');
 $('modalWrap').addEventListener('click', e => { if (e.target === $('modalWrap')) $('modalWrap').classList.remove('on'); });
 const footer = $('footerLinks');
 Object.keys(PAGES).forEach((name, i) => {
@@ -1156,7 +1280,7 @@ function startSearch(demo){
     demoTimer = setTimeout(() => { if (mode === 'searching') { socket.emit('cancel-find'); connectDemo(true); } }, 7000);
   }
 }
-$('cancelSearch').onclick = () => {
+$('cancelSearch').onclick = $('searchBack').onclick = () => {
   clearTimeout(demoTimer);
   socket.emit('cancel-find');
   mode = 'idle';
@@ -1487,6 +1611,21 @@ function endChat(reason, note, payload){
   showChatOver(!['report','block'].includes(reason), wasDemo);
 }
 $('mEnd').onclick = () => endChat('end', 'You ended that chat. Tap Next whenever you\'re ready for another.');
+function goHomeFromChat(){
+  closeMenu();
+  clearTimeout(demoTimer); clearInterval(talkAgainTimer);
+  if (mode === 'real') socket.emit('end', {});
+  mode = 'idle';
+  setTyping(false); hideReconnect(); disarmNext(); clearReply();
+  show('home');
+}
+$('chatBack').onclick = () => {
+  closeMenu();
+  if (mode === 'real' || mode === 'demo') $('leaveWrap').classList.add('on');
+  else goHomeFromChat();
+};
+$('leaveStay').onclick = () => $('leaveWrap').classList.remove('on');
+$('leaveHome').onclick = () => { $('leaveWrap').classList.remove('on'); goHomeFromChat(); };
 const REPORT_REASONS = ['Spam, ads or selling', 'Bot or AI', 'Abuse or harassment', 'Underage or unsafe', 'Sexual content', 'Other'];
 let reportReason = null;
 REPORT_REASONS.forEach(r => {
@@ -1510,7 +1649,7 @@ $('mReport').onclick = () => {
   $('reportSubmit').disabled = true;
   $('reportWrap').classList.add('on');
 };
-$('reportCancel').onclick = closeReport;
+$('reportCancel').onclick = $('reportCloseX').onclick = closeReport;
 $('reportWrap').addEventListener('click', e => { if (e.target === $('reportWrap')) closeReport(); });
 $('reportSubmit').onclick = () => {
   if (!reportReason) return;
@@ -1803,6 +1942,13 @@ function openSaved(){
 }
 
 /* feedback + sheet closing */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('leaveWrap').classList.contains('on')) $('leaveWrap').classList.remove('on');
+  else if ($('reportWrap').classList.contains('on')) closeReport();
+  else if ($('modalWrap').classList.contains('on')) $('modalWrap').classList.remove('on');
+  else document.querySelectorAll('.sheet-wrap.on').forEach(w => w.classList.remove('on'));
+});
 document.querySelectorAll('[data-close]').forEach(b =>
   b.onclick = () => $(b.dataset.close).classList.remove('on'));
 document.querySelectorAll('.sheet-wrap').forEach(w =>
