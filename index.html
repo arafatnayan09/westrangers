@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StrangerBond — A bond with someone you'll never meet</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314B8A6'/%3E%3Cstop offset='1' stop-color='%230E7C86'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FB8A9B'/%3E%3Cstop offset='1' stop-color='%23E85D75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='8' width='38' height='30' rx='13' fill='url(%23a)'/%3E%3Cpath d='M14 38 L14 50 L26 38 Z' fill='%230E7C86'/%3E%3Crect x='24' y='22' width='36' height='30' rx='13' fill='url(%23b)'/%3E%3Cpath d='M50 52 L50 62 L40 52 Z' fill='%23E85D75'/%3E%3Ccircle cx='36' cy='34' r='4' fill='%23FFF3D6'/%3E%3C/svg%3E">
-<meta name="description" content="StrangerBond pairs you with one anonymous person for a fleeting text conversation. No accounts, no names — just a moment that belongs to the two of you.">
+<title>Strangerly — Talk to someone you'll never meet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2314B8A6'/%3E%3Cstop offset='1' stop-color='%230E7C86'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23A7B0BE'/%3E%3Cstop offset='1' stop-color='%237C8798'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='8' width='38' height='30' rx='13' fill='url(%23a)'/%3E%3Cpath d='M14 38 L14 50 L26 38 Z' fill='%230E7C86'/%3E%3Crect x='24' y='22' width='36' height='30' rx='13' fill='url(%23b)'/%3E%3Cpath d='M50 52 L50 62 L40 52 Z' fill='%237C8798'/%3E%3Ccircle cx='36' cy='34' r='4' fill='%23FFF3D6'/%3E%3C/svg%3E">
+<meta name="description" content="Strangerly pairs you with one anonymous person for a fleeting text conversation. No accounts, no names — just a moment that belongs to the two of you.">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('sb-theme')||'dark'}catch(e){}</script>
 <style>
   /* ============================================================
-     StrangerBond v7 — Aurora Seamless
+     Strangerly v11 — minimalist (history: v7 aurora)
      Animated aurora mesh · floating glass · glowing gradients
      ============================================================ */
   :root{
@@ -22,8 +22,9 @@
     --bg:#070812; --ink:#F4F6FF; --muted:#A8B2D8; --faint:#6E7AA8;
     --card:rgba(255,255,255,.055); --card-solid:#12142B;
     --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.18);
-    --them:rgba(255,255,255,.07); --them-ink:#F4F6FF; --input:rgba(255,255,255,.05);
+    --them:rgba(32,35,68,.94); --them-ink:#F4F6FF; --input:rgba(255,255,255,.05);
     --quote:rgba(255,255,255,.08); --danger:#FF8FAB; --ok:#34F5C5;
+    --overlay:#14162E; --overlay-2:#1D2040; --panel:rgba(18,20,43,.96); --scrim:rgba(3,4,14,.66);
     --shadow:0 30px 80px rgba(2,4,20,.55),0 4px 18px rgba(2,4,20,.4);
     --glow-mint:rgba(52,245,197,.35); --glow-pink:rgba(255,107,157,.35);
     --blob-op:.55; --grain-op:.05;
@@ -32,8 +33,9 @@
     --bg:#F4F1FF; --ink:#191B33; --muted:#565D85; --faint:#8A90B5;
     --card:rgba(255,255,255,.62); --card-solid:#FFFFFF;
     --line:rgba(25,27,51,.10); --line-strong:rgba(25,27,51,.18);
-    --them:rgba(255,255,255,.78); --them-ink:#191B33; --input:rgba(255,255,255,.7);
+    --them:rgba(255,255,255,.94); --them-ink:#191B33; --input:rgba(255,255,255,.7);
     --quote:rgba(25,27,51,.06); --danger:#E5385F; --ok:#0DBD96;
+    --overlay:#FFFFFF; --overlay-2:#F5F3FF; --panel:rgba(255,255,255,.96); --scrim:rgba(25,27,51,.48);
     --shadow:0 30px 70px rgba(80,70,180,.16),0 4px 16px rgba(80,70,180,.08);
     --glow-mint:rgba(13,189,150,.30); --glow-pink:rgba(255,107,157,.30);
     --blob-op:.5; --grain-op:.035;
@@ -235,7 +237,7 @@
 
   /* ---------- CHAT ---------- */
   #chat{padding:12px 12px 10px}
-  .chat-head{display:flex;align-items:center;gap:13px;padding:13px 17px;border-radius:26px;position:relative;z-index:5}
+  .chat-head{display:flex;align-items:center;gap:13px;padding:13px 17px;border-radius:26px;position:relative;z-index:40;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 45%),var(--panel)}
   .chat-head .logo.small{padding:7px;border-radius:50%;background:var(--aurora-soft);
     box-shadow:0 0 0 1px var(--line-strong),0 10px 30px rgba(139,124,255,.35)}
   .chat-head .who{flex:1;min-width:0}
@@ -244,23 +246,27 @@
   .chat-head .who span i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 10px var(--ok)}
   .demo-tag{font-size:10.5px;font-weight:850;letter-spacing:.09em;color:#3A2A00;background:linear-gradient(92deg,#FFD166,#FFB35C);
     border-radius:7px;padding:2px 8px;vertical-align:2px;margin-left:8px}
-  .menu{position:absolute;top:calc(100% + 12px);right:8px;width:min(330px,88vw);padding:9px;z-index:30;border-radius:24px;
+  .menu-scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .28s var(--ease)}
+  .menu-scrim.on{opacity:1;pointer-events:auto}
+  .menu{position:absolute;top:calc(100% + 12px);right:2px;width:min(340px,calc(100vw - 28px));padding:9px;z-index:90;border-radius:24px;
+    background:linear-gradient(165deg,var(--overlay-2),var(--overlay) 55%);border:1px solid var(--line-strong);
+    box-shadow:0 34px 80px rgba(2,4,20,.65),0 10px 28px rgba(2,4,20,.5),inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
     opacity:0;transform:translateY(-10px) scale(.97);transform-origin:top right;pointer-events:none;transition:all .28s var(--ease)}
   .menu.on{opacity:1;transform:none;pointer-events:auto}
-  .menu button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:0;
+  .menu button{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;text-align:left;background:none;border:0;
     color:var(--ink);font-size:16.5px;padding:14px;border-radius:17px;transition:background .18s,transform .18s}
   .menu button:hover{background:var(--quote);transform:translateX(3px)}
   .menu .danger{color:var(--danger)}
   .menu hr{border:0;border-top:1px solid var(--line);margin:7px 11px}
-  .menu .switch{margin-left:auto;width:52px;height:30px;border-radius:999px;background:rgba(140,150,200,.35);position:relative;flex:none;transition:background .3s}
+  .menu .switch{margin-left:auto;flex:none;width:52px;height:30px;border-radius:999px;background:rgba(140,150,200,.35);position:relative;flex:none;transition:background .3s}
   .menu .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .3s var(--ease);box-shadow:0 3px 8px rgba(0,0,0,.3)}
   .menu .switch.on{background:linear-gradient(92deg,#34F5C5,#38BDF8)}
   .menu .switch.on::after{left:25px}
   #msgs{flex:1;overflow-y:auto;min-height:0;padding:20px 6px 8px;display:flex;flex-direction:column;gap:2px;scrollbar-width:none}
   #msgs::-webkit-scrollbar{display:none}
   .sys{align-self:center;color:var(--muted);font-size:14px;text-align:center;padding:8px 18px;margin:7px 0;
-    background:var(--card);border:1px solid var(--line);border-radius:999px;max-width:92%;
-    backdrop-filter:blur(12px);animation:riseIn .4s var(--ease)}
+    background:var(--overlay);border:1px solid var(--line-strong);border-radius:999px;max-width:92%;box-shadow:0 10px 28px rgba(2,4,20,.35);animation:riseIn .4s var(--ease)}
   .row{display:flex;max-width:100%;position:relative;animation:msgIn .38s var(--ease)}
   @keyframes msgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
   .row.me{justify-content:flex-end}
@@ -311,19 +317,14 @@
     animation:shimmer 1.8s linear infinite}
   @keyframes shimmer{from{background-position:180% 0}to{background-position:-20% 0}}
   .reply-bar{display:none;align-items:center;gap:11px;margin:9px 2px 0;padding:11px 15px;border-radius:20px;
-    background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mint);backdrop-filter:blur(16px)}
+    background:linear-gradient(165deg,var(--overlay-2),var(--overlay));border:1px solid var(--line-strong);border-left:4px solid var(--mint);box-shadow:0 18px 44px rgba(2,4,20,.45);position:relative;z-index:30}
   .reply-bar.on{display:flex;animation:riseIn .3s var(--ease)}
   .reply-bar .txt{flex:1;min-width:0}
   .reply-bar b{color:var(--ok);font-size:13.5px;display:block}
   .reply-bar span{color:var(--muted);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .reply-bar button{border:0;background:rgba(140,150,200,.22);color:var(--ink);width:29px;height:29px;border-radius:50%;font-size:14px;flex:none}
-  .emoji-panel{display:none;margin:9px 2px 0;padding:13px;border-radius:24px}
-  .emoji-panel.on{display:block;animation:riseIn .3s var(--ease)}
-  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
-  .emoji-grid button{background:none;border:0;font-size:26px;padding:8px 0;border-radius:13px;transition:transform .15s var(--ease),background .15s}
-  .emoji-grid button:hover{transform:scale(1.22) translateY(-2px);background:var(--quote)}
-  .emoji-grid button:active{transform:scale(1.05)}
-  .composer{display:flex;gap:9px;align-items:flex-end;margin-top:10px;padding:8px;border-radius:999px;
+  .composer{display:flex;gap:9px;align-items:flex-end;margin-top:10px;padding:8px;border-radius:999px;position:relative;z-index:20;
+    background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 45%),var(--panel);
     transition:box-shadow .3s,border-color .3s}
   .composer:focus-within{border-color:rgba(52,245,197,.55);
     box-shadow:var(--shadow),0 0 0 4px rgba(52,245,197,.14),0 14px 40px rgba(56,189,248,.22)}
@@ -334,10 +335,8 @@
     box-shadow:0 14px 34px var(--glow-pink)}
   .next-btn:active{transform:scale(.94)}
   .next-btn:disabled{opacity:.45}
-  .emoji-btn{border:0;background:none;font-size:25px;padding:9px 2px;flex:none;transition:transform .2s var(--ease)}
-  .emoji-btn:hover{transform:scale(1.18) rotate(-6deg)}
   #text{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font-size:16.5px;
-    outline:none;padding:14px 4px;resize:none;max-height:110px;font-family:inherit;line-height:1.4}
+    outline:none;padding:14px 6px 14px 12px;resize:none;max-height:110px;font-family:inherit;line-height:1.4}
   #text::placeholder{color:var(--faint)}
   .send-btn{width:52px;height:52px;border:0;border-radius:50%;flex:none;font-size:20px;color:#fff;
     background:linear-gradient(135deg,#FF6B9D,#8B7CFF);box-shadow:0 14px 36px var(--glow-pink);
@@ -345,19 +344,19 @@
   .send-btn:hover{transform:translateY(-2px) scale(1.05) rotate(-6deg)}
   .send-btn:active{transform:scale(.88)}
   .send-btn:disabled{opacity:.4;box-shadow:none}
-  .react-bar{position:fixed;z-index:60;display:none;gap:2px;padding:8px 11px;border-radius:999px;
-    background:var(--card-solid);border:1px solid var(--line-strong);
-    box-shadow:0 22px 54px rgba(2,4,20,.45);backdrop-filter:blur(18px)}
+  .react-bar{position:fixed;z-index:100;display:none;gap:2px;padding:8px 11px;border-radius:999px;
+    background:linear-gradient(165deg,var(--overlay-2),var(--overlay));border:1px solid var(--line-strong);
+    box-shadow:0 26px 60px rgba(2,4,20,.6);backdrop-filter:none;-webkit-backdrop-filter:none}
   .react-bar.on{display:flex;animation:pop .26s cubic-bezier(.2,1.4,.4,1)}
   @keyframes pop{from{opacity:0;transform:scale(.65) translateY(10px)}to{opacity:1;transform:none}}
   .react-bar button{background:none;border:0;font-size:28px;padding:3px 5px;border-radius:50%;transition:transform .15s var(--ease)}
   .react-bar button:hover{transform:scale(1.3) translateY(-3px)}
   .react-bar button:active{transform:scale(1.1)}
   .modal-wrap{position:fixed;inset:0;z-index:80;display:none;place-items:end center;
-    background:rgba(5,6,20,.55);backdrop-filter:blur(8px)}
+    background:var(--scrim);backdrop-filter:blur(6px)}
   .modal-wrap.on{display:grid}
   .modal{width:min(640px,100%);max-height:82dvh;overflow-y:auto;border-radius:30px 30px 0 0;padding:28px 28px 36px;
-    background:var(--card-solid);border:1px solid var(--line);box-shadow:var(--shadow);
+    background:linear-gradient(170deg,var(--overlay-2),var(--overlay) 45%);border:1px solid var(--line-strong);box-shadow:0 34px 90px rgba(2,4,20,.65);
     animation:sheet .4s var(--ease)}
   @keyframes sheet{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
   .modal h3{font-size:24px;margin-bottom:15px;letter-spacing:-.02em}
@@ -365,6 +364,33 @@
   .modal .close{width:100%;border:0;border-radius:999px;padding:17px;font-size:16.5px;font-weight:800;
     background:var(--aurora);color:#04121A;margin-top:9px;box-shadow:0 14px 36px var(--glow-mint)}
   @media (min-width:700px){.modal-wrap{place-items:center}.modal{border-radius:30px}}
+
+  /* ---------- report reason picker ---------- */
+  .report-wrap{position:fixed;inset:0;z-index:120;display:none;place-items:end center;background:var(--scrim);backdrop-filter:blur(6px)}
+  .report-wrap.on{display:grid}
+  .report-sheet{width:min(560px,100%);max-height:88dvh;overflow-y:auto;border-radius:30px 30px 0 0;padding:26px 24px 30px;
+    background:linear-gradient(170deg,var(--overlay-2),var(--overlay) 45%);border:1px solid var(--line-strong);
+    box-shadow:0 34px 90px rgba(2,4,20,.65);animation:sheet .4s var(--ease)}
+  @media (min-width:700px){.report-wrap{place-items:center;padding:20px}.report-sheet{border-radius:30px}}
+  .report-sheet h3{font-size:23px;letter-spacing:-.02em;margin-bottom:7px}
+  .report-sheet .sub{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:17px}
+  .reason-list{display:flex;flex-direction:column;gap:9px}
+  .reason{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 17px;border-radius:18px;
+    background:var(--overlay);border:1.5px solid var(--line);color:var(--ink);font-size:16px;font-weight:650;transition:all .2s var(--ease)}
+  .reason .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);display:grid;place-items:center;color:transparent;font-size:12px;font-weight:900}
+  .reason:hover{border-color:var(--line-strong);transform:translateX(3px)}
+  .reason.sel{border-color:rgba(255,107,157,.8);background:linear-gradient(120deg,rgba(255,107,157,.16),rgba(139,124,255,.12)),var(--overlay);
+    box-shadow:0 12px 32px rgba(255,107,157,.22)}
+  .reason.sel .dot{background:linear-gradient(135deg,#FF6B9D,#8B7CFF);border-color:transparent;color:#fff}
+  .report-note{width:100%;margin-top:14px;background:var(--overlay);border:1.5px solid var(--line);color:var(--ink);
+    border-radius:18px;padding:15px 17px;font-size:16px;font-family:inherit;resize:vertical;min-height:74px;outline:none}
+  .report-note:focus{border-color:rgba(255,107,157,.7);box-shadow:0 0 0 4px rgba(255,107,157,.14)}
+  .report-actions{display:flex;gap:11px;margin-top:18px}
+  .report-cancel{flex:1;border:1.5px solid var(--line-strong);background:var(--overlay);color:var(--ink);
+    border-radius:999px;padding:16px;font-size:16px;font-weight:800}
+  .report-submit{flex:1.35;border:0;border-radius:999px;padding:16px;font-size:16px;font-weight:850;color:#fff;
+    background:linear-gradient(120deg,#FF6B9D,#E5385F);box-shadow:0 14px 36px rgba(229,56,95,.38);transition:all .25s var(--ease)}
+  .report-submit:disabled{opacity:.38;box-shadow:none;cursor:not-allowed}
 
   /* ---------- responsive: phones ---------- */
   @media (max-width:520px){
@@ -378,9 +404,10 @@
     #chat{padding:10px 10px 8px}
     .bubble{max-width:84%;font-size:16px}
     .next-btn{padding:14px 18px;font-size:15.5px}
-    .emoji-btn{font-size:23px;padding:9px 0}
     .send-btn{width:49px;height:49px}
     .chat-head .who b{font-size:17px}
+    .menu button{font-size:16px;padding:13px 12px}
+    .report-sheet{padding:23px 18px 26px}
   }
   /* ---------- tablets / small laptops ---------- */
   @media (min-width:700px){
@@ -424,6 +451,335 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   }
+
+  /* ============================================================
+     Strangerly v8 — Minimalist
+     Calm background, one soft glow, restrained colour, clean space
+     ============================================================ */
+  :root{--aurora:linear-gradient(100deg,#2DD4BF,#38BDF8);--aurora-soft:rgba(45,212,191,.10);--radius:22px}
+  [data-theme="dark"]{--bg:#0B0D14;--card:rgba(255,255,255,.035);--card-solid:#14161F;--them:#1B1E2A;
+    --overlay:#161824;--overlay-2:#1B1E2C;--panel:rgba(20,22,31,.97);--muted:#9AA3B8;--faint:#6B7288;
+    --shadow:0 18px 44px rgba(0,0,0,.38);--glow-mint:rgba(45,212,191,.18);--glow-pink:rgba(251,113,133,.16);--ok:#2DD4BF}
+  [data-theme="light"]{--bg:#FAFAF8;--card:rgba(255,255,255,.75);--them:#F1F1EE;--muted:#6B7280;--faint:#9CA3AF;
+    --shadow:0 18px 44px rgba(20,20,40,.08);--glow-mint:rgba(13,148,136,.14);--glow-pink:rgba(225,29,72,.12);--ok:#0D9488}
+  /* calm background: single subtle glow, no drifting blobs/grain */
+  .aurora i{display:none}
+  .aurora::after{display:none}
+  .aurora::before{background:radial-gradient(70% 46% at 50% -6%,rgba(45,212,191,.13),transparent 70%)}
+  [data-theme="light"] .aurora::before{background:radial-gradient(70% 46% at 50% -6%,rgba(45,212,191,.14),transparent 70%)}
+  .glass{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .logo,.hero-art{filter:none}
+  .hero-art{animation:none;max-width:300px;opacity:.92}
+  .hero::before,.hero::after{display:none}
+  .hero{padding:40px 34px 34px}
+  .brand{letter-spacing:.3em;font-size:12px}
+  .hero h1{font-weight:750}
+  .hero h1 .grad-text{background:linear-gradient(100deg,#2DD4BF,#38BDF8);-webkit-background-clip:text;background-clip:text;animation:none}
+  .pulse{box-shadow:none}.pulse::after{display:none}
+  .start-btn,.big-start{background:linear-gradient(100deg,#2DD4BF,#38BDF8);box-shadow:0 10px 28px var(--glow-mint)}
+  .start-btn::after,.big-start::after{display:none}
+  .start-btn:hover,.big-start:not(:disabled):hover{box-shadow:0 14px 32px var(--glow-mint)}
+  .arrow-btn{background:var(--card-solid);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .zero span{background:none;border-color:var(--line);box-shadow:none;font-weight:600;color:var(--muted)}
+  .icon-btn{backdrop-filter:none}
+  .icon-btn:hover{transform:none;box-shadow:none;border-color:var(--line-strong)}
+  .back-row h2::after{background:#2DD4BF;height:3px;width:40px}
+  .tag,.rule:nth-child(n) .tag{background:rgba(45,212,191,.12);color:var(--ok);box-shadow:none}
+  .rule:hover{transform:none}
+  .scope.sel{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.55);box-shadow:none}
+  .scope:hover{transform:none}
+  .interest-row .spark{filter:none}
+  .add-btn{background:#2DD4BF;box-shadow:none}
+  .chip{background:rgba(45,212,191,.10)}
+  .agree input:checked + .box{background:#2DD4BF;box-shadow:none;transform:none}
+  .orbit::before{border-top-color:#2DD4BF;border-right-color:transparent;filter:none;animation-duration:4.5s}
+  .orbit::after{border-bottom-color:var(--line-strong);border-left-color:transparent;filter:none;animation-duration:6s}
+  .orbit .logo{animation:none}
+  .chat-head{background:var(--panel)}
+  .chat-head .logo.small{background:none;box-shadow:none}
+  .chat-head .who span i{box-shadow:none}
+  .demo-tag{background:rgba(251,191,36,.18);color:#F59E0B}
+  .me .bubble{background:linear-gradient(135deg,#2DD4BF,#38BDF8);box-shadow:none}
+  .them .bubble{background:var(--them);box-shadow:none;backdrop-filter:none}
+  .sys{box-shadow:none;background:none}
+  .typing-bubble{background:var(--them);box-shadow:none;backdrop-filter:none}
+  .typing-bubble i{background:var(--faint)!important;box-shadow:none!important}
+  .typing-label,.typing-shimmer{background:none;color:var(--muted);animation:none;-webkit-text-fill-color:var(--muted)}
+  .swipe-icon{background:#2DD4BF;box-shadow:none}
+  .composer{background:var(--panel)}
+  .composer:focus-within{box-shadow:var(--shadow);border-color:rgba(45,212,191,.5)}
+  .send-btn{background:linear-gradient(135deg,#FB7185,#F43F5E);box-shadow:none}
+  .send-btn:hover{transform:scale(1.04)}
+  .menu,.react-bar,.modal,.report-sheet,.reply-bar{box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .menu button:hover{transform:none}
+  .screen.on{animation:screenIn .35s var(--ease)}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ============================================================
+     Strangerly v9 — Home only: warm flat-2D illustrated look.
+     Rules / searching / chat stay minimalist v8 (untouched).
+     ============================================================ */
+  body:has(#home.on){background:#FFF6E9}
+  body:has(#home.on) .aurora{background:#FFF6E9}
+  body:has(#home.on) .aurora::before{background:none}
+  [data-theme="dark"] body:has(#home.on),[data-theme="dark"]:has(#home.on){background:#1D1712}
+  [data-theme="dark"] body:has(#home.on) .aurora{background:#1D1712}
+  #home{color:#14213D}
+  #home .icon-btn{background:#FFFFFF;border:2.5px solid #14213D;color:#14213D;box-shadow:3px 3px 0 #14213D;backdrop-filter:none}
+  #home .icon-btn:hover{transform:translateY(-1px);box-shadow:4px 4px 0 #14213D;border-color:#14213D}
+  #home .hero{background:#FFFDF7;border:2.5px solid #14213D;border-radius:26px;
+    box-shadow:7px 7px 0 rgba(20,33,61,.92);backdrop-filter:none;-webkit-backdrop-filter:none}
+  #home .logo{filter:drop-shadow(3px 3px 0 rgba(20,33,61,.9))}
+  #home .hero-art{max-width:360px;opacity:1;margin:14px auto 4px}
+  #home .brand{color:#0F766E;letter-spacing:.32em}
+  #home .hero h1{color:#14213D;font-weight:850}
+  #home .hero h1 .grad-text{background:#FACC15;color:#14213D;-webkit-text-fill-color:#14213D;
+    padding:0 .14em;border:2.5px solid #14213D;border-radius:12px;display:inline-block;transform:rotate(-1.2deg);
+    box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  #home .tagline{color:#475569}
+  #home .online-row{color:#475569}
+  #home .online-row b{color:#14213D}
+  #home .pulse{background:#14B8A6}
+  #home .start-btn{background:#FB7185;color:#14213D;border:2.5px solid #14213D;box-shadow:5px 5px 0 #14213D}
+  #home .start-btn:hover{background:#FB7185;transform:translate(-1px,-1px);box-shadow:6px 6px 0 #14213D}
+  #home .start-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #14213D}
+  #home .arrow-btn{background:#FACC15;color:#14213D;border:2.5px solid #14213D;box-shadow:5px 5px 0 #14213D}
+  #home .arrow-btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 #14213D}
+  #home .arrow-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #14213D}
+  #home .demo-link{color:#64748B}
+  #home .demo-link:hover{color:#14213D}
+  #home .zero span{background:#CCFBF1;border:2.5px solid #14213D;color:#14213D;font-weight:800;box-shadow:3px 3px 0 #14213D}
+  #home .checks{color:#334155;font-weight:600}
+  #home .checks span::before{color:#0F766E}
+  #home .fineprint{color:#64748B}
+  #home .footer{color:#64748B}
+  #home .footer button{color:#64748B}
+  #home .footer button:hover{color:#14213D;background:#FDE68A}
+  #home .footer i{color:#94A3B8}
+  /* dark theme: warm dark flat equivalent */
+  [data-theme="dark"] #home{color:#FFF6E9}
+  [data-theme="dark"] #home .icon-btn{background:#2A211B;border-color:#F5E6CF;color:#FFF6E9;box-shadow:3px 3px 0 rgba(245,230,207,.85)}
+  [data-theme="dark"] #home .icon-btn:hover{box-shadow:4px 4px 0 rgba(245,230,207,.85);border-color:#F5E6CF}
+  [data-theme="dark"] #home .hero{background:#2A211B;border-color:#F5E6CF;box-shadow:7px 7px 0 rgba(251,113,133,.75)}
+  [data-theme="dark"] #home .logo{filter:drop-shadow(3px 3px 0 rgba(245,230,207,.8))}
+  [data-theme="dark"] #home .hero-art *{stroke:#F5E6CF}
+  [data-theme="dark"] #home .brand{color:#FACC15}
+  [data-theme="dark"] #home .hero h1{color:#FFF6E9}
+  [data-theme="dark"] #home .tagline,[data-theme="dark"] #home .online-row{color:#D8C7B8}
+  [data-theme="dark"] #home .online-row b{color:#FFF6E9}
+  [data-theme="dark"] #home .demo-link{color:#B8A696}
+  [data-theme="dark"] #home .demo-link:hover{color:#FFF6E9}
+  [data-theme="dark"] #home .zero span{background:#134E4A;color:#CCFBF1}
+  [data-theme="dark"] #home .checks{color:#EDE0D0}
+  [data-theme="dark"] #home .checks span::before{color:#2DD4BF}
+  [data-theme="dark"] #home .fineprint{color:#B8A696}
+  [data-theme="dark"] #home .footer,[data-theme="dark"] #home .footer button{color:#B8A696}
+  [data-theme="dark"] #home .footer button:hover{color:#14213D;background:#FACC15}
+  @media (max-width:520px){
+    #home .hero{padding:28px 22px 25px;box-shadow:5px 5px 0 rgba(20,33,61,.92)}
+    [data-theme="dark"] #home .hero{box-shadow:5px 5px 0 rgba(251,113,133,.75)}
+    #home .hero-art{max-width:300px}
+  }
+  @media (min-width:980px){
+    #home .hero-art{max-width:440px}
+    #home .hero:hover{transform:none}
+  }
+
+  /* ===== v10: one-viewport fit + new feature cards (minimalist chat) ===== */
+  html,body{height:100dvh;overflow:hidden}
+  #app{height:100dvh;max-height:100dvh}
+  .screen{min-height:0}
+  .scroll{overflow:hidden!important;display:flex;flex-direction:column;min-height:0}
+  #home{padding:10px 14px 6px}
+  #home .topbar{padding:0 2px 8px;flex:none}
+  #home .hero{flex:1;min-height:0;overflow:hidden;padding:clamp(12px,2.4dvh,30px) clamp(18px,4vw,34px)}
+  #home .logo{width:clamp(44px,8dvh,74px)}
+  #home .hero-art{max-height:23dvh;width:auto;max-width:min(360px,86%);margin:4px auto 0}
+  #home .brand{margin:clamp(4px,1.2dvh,14px) 0 6px}
+  #home .hero h1{font-size:clamp(32px,6.2dvh,60px)}
+  #home .tagline{font-size:clamp(14.5px,2.1dvh,18.5px);margin-top:10px;line-height:1.45}
+  #home .online-row{margin:clamp(8px,1.8dvh,20px) 0 clamp(8px,1.8dvh,20px)}
+  #home .start-btn{padding:clamp(13px,2.2dvh,20px)}
+  #home .arrow-btn{width:clamp(50px,7.5dvh,66px)}
+  #home .demo-link{margin-top:10px}
+  #home .zero{margin:clamp(8px,1.8dvh,22px) 0 8px}
+  #home .checks{font-size:14px;gap:4px 18px}
+  #home .fineprint{font-size:13px;line-height:1.45;margin-top:10px}
+  #home .footer{flex:none;padding:8px 4px 2px}
+  #rules{padding:10px 14px 10px}
+  #rules .back-row{padding:2px 2px 10px;flex:none}
+  #rules .back-row h2{font-size:clamp(24px,3.6dvh,32px)}
+  #rules .scroll{gap:9px}
+  #rules .rules-card{padding:4px 18px;flex:none}
+  #rules .rule{padding:clamp(5px,1.15dvh,11px) 0;gap:11px}
+  #rules .rule p{font-size:clamp(13.5px,1.95dvh,16px);line-height:1.4;padding-top:2px}
+  #rules .tag{min-width:104px;font-size:10.5px;padding:6px 7px}
+  #rules .note{display:none}
+  #rules .meet-card{padding:13px 16px;flex:none}
+  #rules .meet-card h3{margin-bottom:9px;font-size:15px}
+  #rules .scope{padding:11px 6px;font-size:15px}
+  #rules .interest-row{margin-top:10px;padding:9px 12px}
+  #rules .interest-input{margin-top:9px}
+  #rules .chips{margin-top:8px}
+  #rules .agree{padding:11px 16px;margin-top:0;flex:none;font-size:15px}
+  #rules .big-start{padding:clamp(13px,2.2dvh,19px);flex:none}
+  #searching{padding:16px}
+  #searching .orbit{width:min(190px,30dvh);height:min(190px,30dvh)}
+  #chat{min-height:0}
+  .chat-head,.composer,.typing-row,.reply-bar{flex:none}
+  #msgs{min-height:0;overflow-y:auto}
+  .modal,.report-sheet{overflow-y:auto}
+  @media (min-width:980px){
+    #home .hero h1{font-size:clamp(40px,7dvh,68px)}
+    #home .hero-art{max-height:52dvh}
+    #rules{width:min(900px,100%);margin:0 auto}
+  }
+  @media (max-height:700px){
+    #home .fineprint{display:none}
+    #home .hero-art{max-height:17dvh}
+    #rules .rule p{font-size:13px}
+  }
+  /* feature cards / sheets: opaque, readable */
+  .feature-card{align-self:center;width:min(460px,96%);background:var(--overlay);border:1px solid var(--line-strong);
+    border-radius:22px;padding:18px;margin:14px 0;box-shadow:var(--shadow);text-align:center;animation:msgIn .35s var(--ease)}
+  .feature-card h3{font-size:19px;margin-bottom:7px}
+  .feature-card p{color:var(--muted);font-size:14.5px;line-height:1.55;margin-bottom:13px}
+  .feature-card .row-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .pill-btn{border:1px solid var(--line-strong);background:var(--overlay-2);color:var(--ink);border-radius:999px;
+    padding:11px 18px;font-size:15px;font-weight:750;cursor:pointer}
+  .pill-btn.primary{background:linear-gradient(100deg,#2DD4BF,#38BDF8);color:#04231D;border-color:transparent}
+  .pill-btn:disabled{opacity:.45;cursor:not-allowed}
+  .blur-word{filter:blur(5px);cursor:pointer;border-radius:4px;padding:0 2px;user-select:none}
+  .blur-word.shown{filter:none}
+  .safety-note{align-self:flex-start;max-width:84%;color:#B45309;background:rgba(251,191,36,.14);
+    border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:7px 11px;font-size:12.5px;line-height:1.45;margin:3px 0 6px}
+  [data-theme="dark"] .safety-note{color:#FCD34D}
+  .row.me + .safety-note{align-self:flex-end}
+  .reconnect-bar{display:none;flex:none;text-align:center;background:rgba(251,191,36,.16);color:#B45309;
+    border:1px solid rgba(251,191,36,.5);border-radius:14px;padding:9px 12px;font-size:14px;font-weight:700;margin-top:8px}
+  [data-theme="dark"] .reconnect-bar{color:#FCD34D}
+  .reconnect-bar.on{display:block}
+  .preset-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:7px;margin-top:9px;padding-bottom:2px}
+  .preset-chips::-webkit-scrollbar{display:none}
+  .preset-chip{flex:none}
+  .preset-chip{border:1px solid var(--line-strong);background:var(--overlay-2);color:var(--ink);border-radius:999px;
+    padding:8px 13px;font-size:14px;font-weight:650;cursor:pointer}
+  .preset-chip.sel{background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.7)}
+  .interest-hint{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .sheet-wrap{position:fixed;inset:0;z-index:130;display:none;place-items:end center;background:var(--scrim)}
+  .sheet-wrap.on{display:grid}
+  .sheet{width:min(560px,100%);max-height:88dvh;overflow-y:auto;border-radius:26px 26px 0 0;padding:24px 22px 28px;
+    background:var(--overlay);border:1px solid var(--line-strong);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .sheet h3{font-size:22px;margin-bottom:8px}
+  .sheet p{color:var(--muted);line-height:1.6;font-size:14.5px;margin-bottom:12px}
+  .sheet .code-box{display:flex;gap:8px;align-items:center;background:var(--overlay-2);border:1px solid var(--line);
+    border-radius:14px;padding:11px 13px;margin:10px 0;word-break:break-all;font-weight:750}
+  .sheet input[type=text],.sheet textarea,.sheet select{width:100%;background:var(--overlay-2);border:1.5px solid var(--line);
+    color:var(--ink);border-radius:14px;padding:12px 14px;font-size:15px;font-family:inherit;margin:6px 0 10px}
+  .friend-row,.saved-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--overlay-2);
+    border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:13px 15px;margin:8px 0;font-size:15px;cursor:pointer}
+  .friend-row b{flex:1}.friend-row small,.saved-row small{color:var(--muted);display:block;font-size:12.5px;margin-top:2px}
+  .sheet .close{width:100%;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:800;margin-top:14px;
+    background:linear-gradient(100deg,#2DD4BF,#38BDF8);color:#04231D;cursor:pointer}
+  .transcript{white-space:pre-wrap;background:var(--overlay-2);border:1px solid var(--line);border-radius:16px;
+    padding:14px;line-height:1.65;font-size:14.5px;max-height:46dvh;overflow-y:auto}
+
+  /* ============================================================
+     Strangerly v11 — unique but minimalist, everywhere.
+     Calm neutrals, ONE accent (teal), no rainbow, no sticker look.
+     ============================================================ */
+  :root{--accent:#0F766E;--on-accent:#FFFFFF;--radius:20px}
+  [data-theme="dark"]{--accent:#2DD4BF;--on-accent:#04231D;--bg:#0C0E12;--ink:#ECEEF2;--muted:#9BA3B0;--faint:#6E7684;
+    --card:#14171E;--card-solid:#14171E;--them:#1A1E27;--them-ink:#ECEEF2;--input:#14171E;
+    --line:rgba(255,255,255,.09);--line-strong:rgba(255,255,255,.17);--quote:rgba(255,255,255,.06);
+    --overlay:#171B23;--overlay-2:#1E232E;--panel:#14171E;--scrim:rgba(0,0,0,.62);
+    --shadow:0 16px 40px rgba(0,0,0,.38);--danger:#F08CA0;--ok:#2DD4BF}
+  [data-theme="light"]{--accent:#0F766E;--on-accent:#FFFFFF;--bg:#F7F7F5;--ink:#1C1F24;--muted:#5F6672;--faint:#9AA1AC;
+    --card:#FFFFFF;--card-solid:#FFFFFF;--them:#EFEFEC;--them-ink:#1C1F24;--input:#FFFFFF;
+    --line:rgba(20,24,32,.10);--line-strong:rgba(20,24,32,.18);--quote:rgba(20,24,32,.05);
+    --overlay:#FFFFFF;--overlay-2:#F3F3F0;--panel:#FFFFFF;--scrim:rgba(20,24,32,.45);
+    --shadow:0 16px 40px rgba(20,24,32,.10);--danger:#C23A57;--ok:#0F766E}
+  body,body:has(#home.on),[data-theme="dark"] body:has(#home.on),[data-theme="dark"]:has(#home.on){background:var(--bg)}
+  .aurora,body:has(#home.on) .aurora,[data-theme="dark"] body:has(#home.on) .aurora{background:var(--bg)}
+  .aurora::before,[data-theme="light"] .aurora::before,body:has(#home.on) .aurora::before{display:none}
+  .glass{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .logo{filter:saturate(.45)}
+  .hero-art{filter:saturate(.32) contrast(.96);opacity:.88}
+  /* home: same calm system as chat, no sticker borders/shadows */
+  #home{color:var(--ink)}
+  #home .icon-btn{background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+  #home .icon-btn:hover{transform:none;box-shadow:none;border-color:var(--line-strong)}
+  #home .hero{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:none}
+  #home .logo{filter:saturate(.45)}
+  #home .brand{color:var(--muted);letter-spacing:.34em}
+  #home .hero h1{color:var(--ink);font-weight:780}
+  #home .hero h1 .grad-text{background:none;color:var(--accent);-webkit-text-fill-color:var(--accent);
+    padding:0;border:0;border-radius:0;display:inline;transform:none}
+  #home .tagline,#home .online-row,#home .fineprint,#home .footer,#home .footer button,#home .demo-link{color:var(--muted)}
+  #home .online-row b{color:var(--ink)}
+  #home .pulse{background:var(--accent)}
+  #home .start-btn{background:var(--accent);color:var(--on-accent);border:0;box-shadow:none}
+  #home .start-btn:hover{background:var(--accent);transform:none;box-shadow:none;opacity:.92}
+  #home .start-btn:active{transform:scale(.985);box-shadow:none}
+  #home .arrow-btn{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  #home .arrow-btn:hover{transform:none;box-shadow:none;border-color:var(--line-strong)}
+  #home .arrow-btn:active{transform:scale(.96);box-shadow:none}
+  #home .demo-link:hover{color:var(--ink)}
+  #home .zero span{background:none;border:1px solid var(--line);color:var(--muted);font-weight:600;box-shadow:none}
+  #home .checks{color:var(--muted);font-weight:550}
+  #home .checks span::before{color:var(--accent)}
+  #home .footer button:hover{color:var(--ink);background:var(--quote)}
+  [data-theme="dark"] #home .icon-btn{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:none}
+  [data-theme="dark"] #home .hero{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}
+  [data-theme="dark"] #home .brand{color:var(--muted)}
+  [data-theme="dark"] #home .hero h1{color:var(--ink)}
+  [data-theme="dark"] #home .tagline,[data-theme="dark"] #home .online-row,
+  [data-theme="dark"] #home .fineprint,[data-theme="dark"] #home .footer,
+  [data-theme="dark"] #home .footer button,[data-theme="dark"] #home .demo-link{color:var(--muted)}
+  [data-theme="dark"] #home .online-row b{color:var(--ink)}
+  [data-theme="dark"] #home .zero span{background:none;color:var(--muted)}
+  [data-theme="dark"] #home .checks{color:var(--muted)}
+  [data-theme="dark"] #home .checks span::before{color:var(--accent)}
+  [data-theme="dark"] #home .footer button:hover{color:var(--ink);background:var(--quote)}
+  /* one accent everywhere else */
+  .start-btn,.big-start,.add-btn,.sheet .close,.modal .close,.pill-btn.primary{
+    background:var(--accent);color:var(--on-accent);box-shadow:none;border-color:transparent}
+  .start-btn:hover,.big-start:not(:disabled):hover{box-shadow:none;opacity:.92}
+  .me .bubble{background:var(--accent);color:var(--on-accent);box-shadow:none}
+  .me .quote{border-left-color:rgba(0,0,0,.35);background:rgba(0,0,0,.14)}
+  .me .quote b{color:var(--on-accent)}
+  .send-btn{background:var(--accent);color:var(--on-accent);box-shadow:none}
+  .send-btn:hover{transform:scale(1.04)}
+  .next-btn.sure{background:var(--danger);color:#fff;box-shadow:none}
+  .tag,.rule:nth-child(n) .tag{background:var(--quote);color:var(--accent);box-shadow:none}
+  .back-row h2::after{background:var(--accent)}
+  .scope.sel{background:var(--quote);border-color:var(--accent);box-shadow:none}
+  .chip,.preset-chip.sel{background:var(--quote);border-color:var(--accent)}
+  .agree input:checked + .box{background:var(--accent);color:var(--on-accent);box-shadow:none}
+  .orbit::before{border-top-color:var(--accent)}
+  .swipe-icon{background:var(--accent);color:var(--on-accent);box-shadow:none}
+  .menu .switch.on{background:var(--accent)}
+  .composer:focus-within{border-color:var(--accent);box-shadow:var(--shadow)}
+  .reply-bar{border-left-color:var(--accent)}
+  .demo-tag{background:var(--quote);color:var(--muted)}
+  .reason.sel{border-color:var(--accent);background:var(--quote);box-shadow:none}
+  .reason.sel .dot{background:var(--accent);color:var(--on-accent)}
+  .report-note:focus{border-color:var(--accent);box-shadow:none}
+  .report-submit{background:var(--danger);box-shadow:none}
+  .bubble{cursor:pointer}
+  /* menu + every overlay: fully opaque, readable, above chat */
+  .menu{background:var(--overlay)!important;border:1px solid var(--line-strong);z-index:95;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .react-bar,.modal,.report-sheet,.sheet,.feature-card,.reply-bar{
+    background:var(--overlay);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .chat-head,.composer{background:var(--panel)}
+  /* one viewport, no page scroll (reaffirmed) */
+  html,body{height:100dvh;overflow:hidden}
+  #app{height:100dvh;max-height:100dvh}
+  .screen{height:100%;min-height:0;overflow:hidden}
+  .scroll{overflow:hidden!important;min-height:0}
+  #msgs{flex:1;min-height:0;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -434,30 +790,28 @@
   <section class="screen on" id="home">
     <div class="scroll">
       <div class="topbar">
-        <button class="icon-btn" id="homePeople" title="Who is online" aria-label="Who is online">👥</button>
+        <button class="icon-btn" id="homeSaved" title="Saved chats" aria-label="Saved chats">🔖</button>
+        <button class="icon-btn" id="homePeople" title="Your friends" aria-label="Your friends">👥</button>
         <button class="icon-btn theme-toggle" title="Toggle theme" aria-label="Toggle theme">☀️</button>
       </div>
       <div class="hero glass stagger">
-        <svg class="logo" viewBox="0 0 96 72" role="img" aria-label="StrangerBond logo"><defs><linearGradient id="lgA1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB8A9B"/><stop offset="1" stop-color="#E85D75"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA1)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB1)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#E85D75"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg>
-        <svg class="hero-art" viewBox="0 0 440 190" role="img" aria-label="Two strangers connected">
-<defs><linearGradient id="hA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient>
-<linearGradient id="hB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB8A9B"/><stop offset="1" stop-color="#E85D75"/></linearGradient></defs>
-<circle cx="220" cy="92" r="74" fill="none" stroke="rgba(148,184,190,.28)" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round"/>
-<rect x="86" y="52" width="132" height="62" rx="24" fill="url(#hA)"/>
-<path d="M118 112 L112 136 L146 112 Z" fill="#0E7C86"/>
-<rect x="112" y="74" width="72" height="8" rx="4" fill="rgba(255,255,255,.75)"/>
-<rect x="112" y="90" width="46" height="8" rx="4" fill="rgba(255,255,255,.45)"/>
-<rect x="222" y="76" width="132" height="62" rx="24" fill="url(#hB)"/>
-<path d="M322 136 L328 158 L296 136 Z" fill="#E85D75"/>
-<rect x="248" y="98" width="72" height="8" rx="4" fill="rgba(255,255,255,.78)"/>
-<rect x="248" y="114" width="42" height="8" rx="4" fill="rgba(255,255,255,.45)"/>
-<circle cx="220" cy="92" r="13" fill="#FFF3D6"/>
-<path d="M220 84 l2.4 5.2 5.6.7 -4.1 3.9 1.1 5.5 -5-2.8 -5 2.8 1.1-5.5 -4.1-3.9 5.6-.7Z" fill="#E9B44C"/>
-<circle cx="70" cy="44" r="4" fill="#2DD4BF" opacity=".7"/><circle cx="376" cy="52" r="5" fill="#FB8A9B" opacity=".7"/>
-<circle cx="352" cy="156" r="3.5" fill="#E9B44C" opacity=".8"/><circle cx="92" cy="158" r="3" fill="#94B8BE" opacity=".7"/>
+        <svg class="logo" viewBox="0 0 96 72" role="img" aria-label="Strangerly logo"><defs><linearGradient id="lgA1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7B0BE"/><stop offset="1" stop-color="#7C8798"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA1)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB1)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#7C8798"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg>
+        <svg class="hero-art" viewBox="0 0 440 240" role="img" aria-label="Two strangers connected by a speech bubble">
+<circle cx="118" cy="78" r="42" fill="#FBBF24" stroke="#14213D" stroke-width="5"/>
+<path d="M52 232c7-54 32-80 66-80s59 26 66 80z" fill="#14B8A6" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="103" cy="74" r="5" fill="#14213D"/><circle cx="133" cy="74" r="5" fill="#14213D"/>
+<path d="M104 92q14 12 28 0" fill="none" stroke="#14213D" stroke-width="5" stroke-linecap="round"/>
+<circle cx="322" cy="78" r="42" fill="#FDA4AF" stroke="#14213D" stroke-width="5"/>
+<path d="M256 232c7-54 32-80 66-80s59 26 66 80z" fill="#FB7185" stroke="#14213D" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="307" cy="74" r="5" fill="#14213D"/><circle cx="337" cy="74" r="5" fill="#14213D"/>
+<path d="M308 92q14 12 28 0" fill="none" stroke="#14213D" stroke-width="5" stroke-linecap="round"/>
+<path d="M168 26h104v62h-66l-22 22V88h-16z" fill="#FFFFFF" stroke="#14213D" stroke-width="5" stroke-dasharray="10 8" stroke-linejoin="round"/>
+<path d="M220 76c-13-15-33-5-33 9 0 13 17 21 33 33 16-12 33-20 33-33 0-14-20-24-33-9z" fill="#FB7185" stroke="#14213D" stroke-width="5" stroke-linejoin="round" transform="translate(0,-30) scale(.78) translate(62,22)"/>
+<path d="M44 26l3.5 9 9 3.5-9 3.5L44 51l-3.5-9-9-3.5 9-3.5zM398 18l3.5 9 9 3.5-9 3.5L398 43l-3.5-9-9-3.5 9-3.5z" fill="#FACC15" stroke="#14213D" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="220" cy="196" r="7" fill="#FACC15" stroke="#14213D" stroke-width="3"/>
 </svg>
-        <div class="brand">StrangerBond</div>
-        <h1>A bond with <span class="grad-text">someone you'll never meet.</span></h1>
+        <div class="brand">Strangerly</div>
+        <h1>Talk to <span class="grad-text">someone you'll never meet.</span></h1>
         <p class="tagline">One anonymous person. One fleeting conversation. Then you both drift on.</p>
         <div class="online-row"><span class="pulse"></span><b id="onlineHome">0</b><span>people drifting by right now</span></div>
         <div class="start-row">
@@ -471,7 +825,7 @@
           <span>No names, no faces</span>
           <span>Gone when you go</span>
         </div>
-        <p class="fineprint">Every bond here is borrowed time: once you both leave, the words
+        <p class="fineprint">Every chat here is borrowed time: once you both leave, the words
           vanish with it. The only exception is a reported chat, kept briefly so we can
           check what happened. Adults only — 18 and up.</p>
       </div>
@@ -487,7 +841,7 @@
     </div>
     <div class="scroll">
       <div class="rules-card glass">
-        <div class="rule"><span class="tag">18+ ONLY</span><p>This is a grown-ups' corner of the internet. Under 18? This bond isn't for you yet.</p></div>
+        <div class="rule"><span class="tag">18+ ONLY</span><p>This is a grown-ups' corner of the internet. Under 18? This place isn't for you yet.</p></div>
         <div class="rule"><span class="tag">BE KIND</span><p>There's a real heart on the other side. No cruelty, threats, or hate — ever.</p></div>
         <div class="rule"><span class="tag">KEEP IT FRIENDLY</span><p>Flirt with words if you like, but nothing sexual. Don't send it, don't ask for it.</p></div>
         <div class="rule"><span class="tag">STAY A STRANGER</span><p>The magic is in not knowing. Keep numbers, links, and socials to yourself.</p></div>
@@ -495,7 +849,7 @@
         <div class="rule"><span class="tag">REAL PEOPLE</span><p>Show up as yourself. No bots or AI stand-ins doing your talking.</p></div>
         <div class="rule"><span class="tag">SPEAK UP</span><p>Someone crosses a line? Report them. We read it, and repeat offenders are out.</p></div>
       </div>
-      <p class="note">When a bond ends, its words end with it. Reported chats are the one exception — we hold onto those just long enough to review them.</p>
+      <p class="note">When a chat ends, its words end with it. Reported chats are the one exception — we hold onto those just long enough to review them.</p>
       <div class="meet-card glass">
         <h3>Where should your stranger be?</h3>
         <div class="scope-row">
@@ -504,13 +858,15 @@
         </div>
         <div class="interest-row">
           <span class="spark">✨</span>
-          <div><b>Bond over interests</b><small>We'll try to pair you with someone who shares them</small></div>
+          <div><b>Match by interests</b><small>We'll try to pair you with someone who shares them</small></div>
           <button class="add-btn" id="interestAdd">Add</button>
         </div>
         <div class="interest-input" id="interestInputRow">
           <input id="interestInput" maxlength="24" placeholder="try: music, cricket, old movies…" autocomplete="off">
           <button class="add-btn" id="interestSave">Save</button>
         </div>
+        <div class="preset-chips" id="presetChips"></div>
+        <div class="interest-hint" id="interestHint">Pick 3–6 interests, or skip and meet anyone.</div>
         <div class="chips" id="chips"></div>
       </div>
       <label class="agree glass">
@@ -526,7 +882,7 @@
 
   <!-- SEARCHING -->
   <section class="screen" id="searching">
-    <div class="orbit"><svg class="logo" viewBox="0 0 96 72" role="img" aria-label="StrangerBond logo"><defs><linearGradient id="lgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB8A9B"/><stop offset="1" stop-color="#E85D75"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA2)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB2)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#E85D75"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg></div>
+    <div class="orbit"><svg class="logo" viewBox="0 0 96 72" role="img" aria-label="Strangerly logo"><defs><linearGradient id="lgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7B0BE"/><stop offset="1" stop-color="#7C8798"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA2)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB2)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#7C8798"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg></div>
     <h2 id="searchTitle">Finding your stranger in Bangladesh…</h2>
     <p>Scanning the crowd for your match…</p>
     <button class="cancel-btn" id="cancelSearch">Cancel</button>
@@ -534,8 +890,9 @@
 
   <!-- CHAT -->
   <section class="screen" id="chat">
+    <div class="menu-scrim" id="menuScrim"></div>
     <header class="chat-head glass">
-      <svg class="logo small" viewBox="0 0 96 72" role="img" aria-label="StrangerBond logo"><defs><linearGradient id="lgA3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FB8A9B"/><stop offset="1" stop-color="#E85D75"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA3)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB3)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#E85D75"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg>
+      <svg class="logo small" viewBox="0 0 96 72" role="img" aria-label="Strangerly logo"><defs><linearGradient id="lgA3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset="1" stop-color="#0E7C86"/></linearGradient><linearGradient id="lgB3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7B0BE"/><stop offset="1" stop-color="#7C8798"/></linearGradient></defs><rect x="4" y="6" width="54" height="42" rx="17" fill="url(#lgA3)"/><path d="M16 46 L16 63 L33 46 Z" fill="#0E7C86"/><rect x="40" y="22" width="52" height="42" rx="17" fill="url(#lgB3)" opacity=".96"/><path d="M79 62 L79 70 L65 62 Z" fill="#7C8798"/><circle cx="48" cy="40" r="4.5" fill="#FFF3D6"/></svg>
       <div class="who">
         <b id="chatTitle">Your stranger</b>
         <span><i></i><span id="onlineChat">0</span>&ensp;online</span>
@@ -545,12 +902,14 @@
         <button id="mEnd">↩&ensp;Leave this chat</button>
         <button id="mReport" class="danger">🚩&ensp;Report this stranger</button>
         <button id="mBlock" class="danger">🚫&ensp;Block this stranger</button>
-        <button id="mSave">🔖&ensp;Download this chat</button>
+        <button id="mSave">⬇️&ensp;Download this chat</button>
+        <button id="mSaveBrowser">🔖&ensp;Save in this browser (24h)</button>
         <hr>
         <button id="mSound">🔊&ensp;Sound<span class="switch on" id="soundSwitch"></span></button>
         <button id="mDark">🌙&ensp;Dark mode<span class="switch" id="darkSwitch"></span></button>
       </div>
     </header>
+    <div class="reconnect-bar" id="reconnectBar">Reconnecting… your chat stays right here.</div>
     <div id="msgs"></div>
     <div class="typing-row" id="typingRow">
       <div>
@@ -562,10 +921,8 @@
       <div class="txt"><b id="replyWho">Replying to Stranger</b><span id="replyText"></span></div>
       <button id="replyCancel" aria-label="Cancel reply">✕</button>
     </div>
-    <div class="emoji-panel glass" id="emojiPanel"><div class="emoji-grid" id="emojiGrid"></div></div>
     <div class="composer glass">
       <button class="next-btn" id="nextBtn">Next</button>
-      <button class="emoji-btn" id="emojiBtn" aria-label="Emoji">😊</button>
       <textarea id="text" rows="1" maxlength="500" placeholder="Write something kind…" autocomplete="off"></textarea>
       <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
     </div>
@@ -573,6 +930,18 @@
 </div>
 
 <div class="react-bar" id="reactBar"></div>
+<div class="report-wrap" id="reportWrap" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+  <div class="report-sheet">
+    <h3 id="reportTitle">🚩 Report this stranger</h3>
+    <p class="sub">Tell us what happened. Submitting ends this chat right away, and you won't be paired with them again.</p>
+    <div class="reason-list" id="reasonList"></div>
+    <textarea class="report-note" id="reportNote" maxlength="300" placeholder="Anything else we should know? (optional)"></textarea>
+    <div class="report-actions">
+      <button class="report-cancel" id="reportCancel">Cancel</button>
+      <button class="report-submit" id="reportSubmit" disabled>Submit report</button>
+    </div>
+  </div>
+</div>
 <div class="modal-wrap" id="modalWrap">
   <div class="modal">
     <h3 id="modalTitle"></h3>
@@ -580,6 +949,46 @@
     <button class="close" id="modalClose">Close</button>
   </div>
 </div>
+
+<div class="sheet-wrap" id="friendsWrap"><div class="sheet">
+  <h3>👥 Your Strangerly friends</h3>
+  <p>Friends you chose to stay in touch with. Your own friend code is below — it is how a friend reaches you here.</p>
+  <div class="code-box"><span id="myCode" style="flex:1"></span><button class="pill-btn" id="copyCode">Copy</button></div>
+  <div id="friendList"></div>
+  <p style="margin-top:16px"><b style="color:var(--ink)">Backup code</b> — keep this somewhere safe. Paste it on another phone to restore your friends.</p>
+  <div class="code-box"><span id="backupCode" style="flex:1;font-size:12px"></span><button class="pill-btn" id="copyBackup">Copy</button></div>
+  <input type="text" id="restoreInput" placeholder="Paste a backup code to restore friends">
+  <button class="pill-btn primary" id="restoreBtn" style="width:100%">Restore friends</button>
+  <p id="friendsNote" style="margin-top:10px"></p>
+  <button class="close" data-close="friendsWrap">Close</button>
+</div></div>
+<div class="sheet-wrap" id="savedWrap"><div class="sheet">
+  <h3>🔖 Saved chats</h3>
+  <p>Chats you saved in this browser. Each one quietly disappears after 24 hours.</p>
+  <div id="savedList"></div>
+  <div class="transcript" id="savedView" style="display:none"></div>
+  <button class="close" data-close="savedWrap">Close</button>
+</div></div>
+<div class="sheet-wrap" id="feedbackWrap"><div class="sheet">
+  <h3>💬 Feedback</h3>
+  <p>Tell us what happened, or what you wish Strangerly could do.</p>
+  <select id="feedbackType"><option value="problem">Something is broken</option><option value="idea">I have an idea</option><option value="general">General feedback</option></select>
+  <textarea id="feedbackText" rows="5" maxlength="1200" placeholder="Write it here…"></textarea>
+  <div class="row-btns" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="pill-btn primary" id="feedbackSave">Save feedback</button>
+    <button class="pill-btn" id="feedbackMail">Open email app</button>
+  </div>
+  <p id="feedbackNote" style="margin-top:10px"></p>
+  <button class="close" data-close="feedbackWrap">Close</button>
+</div></div>
+<div class="sheet-wrap" id="inviteWrap"><div class="sheet">
+  <h3>✦ A friend is calling</h3>
+  <p id="inviteText">One of your Strangerly friends wants to chat now.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="pill-btn primary" id="inviteAccept">Chat now</button>
+    <button class="pill-btn" id="inviteDecline">Not now</button>
+  </div>
+</div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -594,6 +1003,18 @@ let chatLog = [];                 // {who,text}
 let soundOn = true;
 let demoTimer = null, demoPersona = null, demoIdx = -1;
 let nextArmed = false, nextArmTimer = null;
+let myCount = 0, theirCount = 0, friendOfferShown = false, friendAccepted = false;
+let talkAgainTimer = null, inviteFrom = null;
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+function randCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let o=''; for(let i=0;i<8;i++) o+=c[Math.floor(Math.random()*c.length)]; return 'SB-'+o.slice(0,4)+'-'+o.slice(4); }
+let myCode = store.get('sb-code', null);
+if (!myCode) { myCode = randCode(); store.set('sb-code', myCode); }
+let mySession = store.get('sb-session', null);
+if (!mySession) { mySession = 's-'+Date.now()+'-'+Math.random().toString(36).slice(2,10); store.set('sb-session', mySession); }
+socket.on('connect', () => socket.emit('identify', { code: myCode, session: mySession }));
 
 /* ---------- screens ---------- */
 let currentScreen = 'home';
@@ -610,8 +1031,8 @@ function show(id){
 }
 $('goRules').onclick = $('goRules2').onclick = () => show('rules');
 $('backHome').onclick = () => show('home');
-$('homePeople').onclick = () => openPage('Who is online',
-  '<p>Right now <b>' + fmt(onlineN) + '</b> people are drifting through StrangerBond. Tap <b>Find my stranger</b> and we will tie you to one of them for a little while — no name, no profile, nothing kept.</p>');
+$('homePeople').onclick = () => openFriends();
+$('homeSaved').onclick = () => openSaved();
 
 /* ---------- theme ---------- */
 function syncThemeUI(){
@@ -631,12 +1052,13 @@ syncThemeUI();
 
 /* ---------- footer pages ---------- */
 const PAGES = {
-  About: '<p><b>StrangerBond</b> ties you to one anonymous person for a single, fleeting text conversation. No account, no name, no keepsakes — when the bond ends, the words go with it.</p><p>Some of the best conversations happen with people you will never meet again. Be worthy of yours.</p>',
-  Help: '<p><b>Find my stranger</b> pairs you up. <b>Next</b> lets this bond go and finds a new one. Swipe any message to reply to it; press and hold to react.</p><p>If someone crosses a line, open the ⋮ menu and choose <b>Report this stranger</b>.</p>',
+  About: '<p><b>Strangerly</b> pairs you with one anonymous person for a single, fleeting text conversation. No account, no name, no keepsakes — when the chat ends, the words go with it.</p><p>Some of the best conversations happen with people you will never meet again. Be worthy of yours.</p>',
+  Help: '<p><b>Find my stranger</b> pairs you up. <b>Next</b> ends this chat and finds a new stranger. Swipe any message to reply to it; tap a message to react.</p><p>If someone crosses a line, open the ⋮ menu and choose <b>Report this stranger</b>.</p>',
+  Safety: '<p><b>Stay a stranger.</b> Never share your number, address, school, workplace, social accounts, or money details — no matter how friendly it feels.</p><p>Rude words are blurred until you tap them. If a message mentions a phone number, a social account, or money, we add a small warning under it.</p><p>Anyone crossing a line can be <b>reported</b> or <b>blocked</b> from the ⋮ menu. Adults only, always.</p>',
   Feedback: '<p>Spotted a glitch, or dreaming up a feature? Tell the site owner what happened, where you were, and what you hoped would happen. A screenshot says a thousand words.</p>',
-  Updates: '<p><b>Fresh paint:</b> StrangerBond got a flat illustrated look, swipe-to-reply, reactions, an emoji picker, light and dark moods, Bangladesh / worldwide pairing, and interest matching.</p>',
-  Terms: '<p>Adults only (18+). No cruelty, threats, hate, sexual content, personal details, advertising, scams, bots, or anything illegal.</p><p>Break the house rules and we may show you the door for good. StrangerBond is offered as-is, fleeting bonds and all.</p>',
-  Privacy: '<p>Nothing sticks around: when both of you leave a bond, its words are deleted. A reported chat is kept briefly, only so we can review it.</p><p>No account, no profile, no tracking cookies — chatting here leaves no footprints.</p>',
+  Updates: '<p><b>Fresh paint:</b> Strangerly got a calm, minimalist look, tap-to-react, swipe-to-reply, light and dark moods, Bangladesh / worldwide pairing, and interest matching.</p>',
+  Terms: '<p>Adults only (18+). No cruelty, threats, hate, sexual content, personal details, advertising, scams, bots, or anything illegal.</p><p>Break the house rules and we may show you the door for good. Strangerly is offered as-is, fleeting chats and all.</p>',
+  Privacy: '<p>Nothing sticks around: when both of you leave a chat, its words are deleted. A reported chat is kept briefly, only so we can review it.</p><p>No account, no profile, no tracking cookies — chatting here leaves no footprints.</p>',
 };
 function openPage(title, html){
   $('modalTitle').textContent = title;
@@ -650,7 +1072,7 @@ Object.keys(PAGES).forEach((name, i) => {
   if (i) { const dot = document.createElement('i'); dot.textContent = '·'; footer.appendChild(dot); }
   const b = document.createElement('button');
   b.textContent = name;
-  b.onclick = () => openPage(name, PAGES[name]);
+  b.onclick = () => name === 'Feedback' ? $('feedbackWrap').classList.add('on') : openPage(name, PAGES[name]);
   footer.appendChild(b);
 });
 document.querySelectorAll('[data-page]').forEach(a =>
@@ -676,15 +1098,36 @@ $('scopeWorld').onclick = () => setScope('world');
 $('interestAdd').onclick = () => { $('interestInputRow').classList.add('on'); $('interestInput').focus(); };
 function addInterest(){
   const v = $('interestInput').value.trim().toLowerCase().slice(0, 24);
-  if (v && !interests.includes(v) && interests.length < 8) { interests.push(v); renderChips(); }
+  if (v && !interests.includes(v) && interests.length < 6) { interests.push(v); renderChips(); }
   $('interestInput').value = '';
   $('interestInput').focus();
 }
 $('interestSave').onclick = addInterest;
 $('interestInput').addEventListener('keydown', e => { if (e.key === 'Enter') addInterest(); });
+const PRESET_INTERESTS = ['music','cricket','movies','books','travel','food','gaming','art','poetry','football','tech','nature'];
+PRESET_INTERESTS.forEach(t => {
+  const b = document.createElement('button');
+  b.className = 'preset-chip'; b.textContent = t; b.dataset.interest = t;
+  b.onclick = () => {
+    if (interests.includes(t)) interests = interests.filter(i => i !== t);
+    else if (interests.length < 6) interests.push(t);
+    renderChips();
+  };
+  $('presetChips').appendChild(b);
+});
+function interestValid(){ return interests.length === 0 || (interests.length >= 3 && interests.length <= 6); }
+function syncStartBtn(){
+  $('startBtn').disabled = !$('agreeBox').checked || !interestValid();
+  $('interestHint').textContent = interests.length === 0
+    ? 'Pick 3–6 interests, or skip and meet anyone.'
+    : interests.length < 3 ? 'Pick ' + (3 - interests.length) + ' more, or clear them to skip.'
+    : interests.length + ' picked — we will look for a shared spark.';
+}
 function renderChips(){
+  document.querySelectorAll('.preset-chip').forEach(b => b.classList.toggle('sel', interests.includes(b.dataset.interest)));
+  syncStartBtn();
   const box = $('chips'); box.innerHTML = '';
-  interests.forEach(t => {
+  interests.filter(t => !PRESET_INTERESTS.includes(t)).forEach(t => {
     const c = document.createElement('span'); c.className = 'chip';
     c.append(document.createTextNode(t));
     const x = document.createElement('button'); x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + t);
@@ -692,7 +1135,7 @@ function renderChips(){
     c.appendChild(x); box.appendChild(c);
   });
 }
-$('agreeBox').onchange = e => { $('startBtn').disabled = !e.target.checked; };
+$('agreeBox').onchange = syncStartBtn;
 $('startBtn').onclick = () => startSearch(false);
 $('demoBtn').onclick = () => startSearch(true);
 
@@ -721,37 +1164,55 @@ $('cancelSearch').onclick = () => {
 };
 socket.on('waiting', () => { /* searching screen already shows */ });
 socket.on('paired', (info) => {
-  if (mode !== 'searching' && mode !== 'real') return;
+  if (!['searching','real','ended','idle'].includes(mode)) return;
   clearTimeout(demoTimer);
+  const wasEnded = mode === 'ended';
   mode = 'real';
-  enterChat(false);
+  hideReconnect();
+  document.querySelectorAll('.chat-over').forEach(e => e.remove());
+  if (wasEnded) {
+    $('chatTitle').textContent = 'Your stranger';
+    sys('✦ You are talking again. Pick up where you left off.');
+  } else {
+    enterChat(false);
+  }
   const shared = (info && info.shared) || [];
-  if (shared.length) sys('✨ A shared spark: you both love ' + shared.join(', '));
+  if (shared.length) showMatchBanner(shared);
+  else if (interests.length) showMatchBanner([]);
 });
-socket.on('stranger-left', () => {
+socket.on('stranger-left', (info) => {
   if (mode !== 'real') return;
   mode = 'ended';
-  setTyping(false);
+  setTyping(false); hideReconnect();
   $('chatTitle').textContent = 'Your stranger drifted away';
-  sys('👋 That bond ended — your stranger left. Tap Next for a new one.');
+  const reason = info && info.reason;
+  sys('👋 That chat ended — your stranger left.');
+  showChatOver(!['reported','blocked','disconnected'].includes(reason));
   beep(440);
 });
 socket.on('slow-down', () => sys('🐢 Easy there — give your stranger a breath between messages.'));
-socket.on('disconnect', () => { if (mode === 'real') sys('The thread snapped — reconnecting…'); });
+socket.on('disconnect', () => { if (mode === 'real') showReconnect('Reconnecting… your chat stays right here.'); });
+socket.on('identified', (info) => {
+  if (info && info.resumed) { hideReconnect(); sys('✦ Back again — same chat, same stranger.'); }
+  else if (mode === 'real') hideReconnect();
+});
+socket.on('partner-away', () => { if (mode === 'real') showReconnect('Your stranger lost connection — waiting for them to return…'); });
+socket.on('partner-back', () => { hideReconnect(); sys('✦ Your stranger is back.'); });
 
 function resetChat(){
+  myCount = 0; theirCount = 0; friendOfferShown = false; friendAccepted = false;
+  clearInterval(talkAgainTimer); hideReconnect();
   $('msgs').innerHTML = '';
   messages.clear();
   chatLog = [];
   clearReply();
   setTyping(false);
-  $('emojiPanel').classList.remove('on');
   disarmNext();
 }
 function enterChat(isDemo){
   show('chat');
   $('chatTitle').innerHTML = 'Your stranger' + (isDemo ? '<span class="demo-tag">PRACTICE</span>' : '');
-  sys('You\'re connected. Every bond starts with a hello.');
+  sys('You\'re connected. Every chat starts with a hello.');
   $('text').focus();
 }
 
@@ -782,7 +1243,7 @@ function addMessage(text, mine, quote, id){
     if (quote.id) q.onclick = () => jumpTo(quote.id);
     bubble.appendChild(q);
   }
-  bubble.appendChild(document.createTextNode(text));
+  renderMessageText(bubble, text);
   const time = document.createElement('span');
   time.className = 'time'; time.textContent = nowTime() + (mine ? '  ✓' : '');
   bubble.appendChild(time);
@@ -792,6 +1253,16 @@ function addMessage(text, mine, quote, id){
   $('msgs').appendChild(row);
   messages.set(id, { el: bubble, row, text, mine, timeEl: time });
   chatLog.push({ who: mine ? 'You' : 'Stranger', text });
+  const warn = safetyWarning(text);
+  if (warn) {
+    const n = document.createElement('div');
+    n.className = 'safety-note'; n.textContent = warn;
+    row.after(n);
+  }
+  if (mode === 'real' || mode === 'demo') {
+    if (mine) myCount++; else theirCount++;
+    maybeFriendOffer();
+  }
   attachGestures(bubble, icon, id, text, mine);
   scrollMsgs();
   return id;
@@ -934,9 +1405,10 @@ document.addEventListener('pointerdown', e => {
 });
 
 function attachGestures(bubble, icon, id, text, mine){
-  let startX = 0, startY = 0, dx = 0, dragging = false, longTimer = null, longFired = false;
+  let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, longTimer = null, longFired = false, downAt = 0, downTarget = null;
   bubble.addEventListener('pointerdown', e => {
-    startX = e.clientX; startY = e.clientY; dx = 0; dragging = true; longFired = false;
+    startX = e.clientX; startY = e.clientY; dx = 0; dy = 0; dragging = true; longFired = false;
+    downAt = Date.now(); downTarget = e.target;
     bubble.style.transition = 'none';
     longTimer = setTimeout(() => {
       if (Math.abs(dx) < 8) { longFired = true; openReactBar(bubble, id); if (navigator.vibrate) navigator.vibrate(12); }
@@ -945,7 +1417,7 @@ function attachGestures(bubble, icon, id, text, mine){
   bubble.addEventListener('pointermove', e => {
     if (!dragging) return;
     dx = e.clientX - startX;
-    const dy = e.clientY - startY;
+    dy = e.clientY - startY;
     if (Math.abs(dx) > 8) clearTimeout(longTimer);
     if (Math.abs(dy) > Math.abs(dx) + 14) { dx = 0; }
     const shift = Math.max(0, Math.min(dx, 74));
@@ -955,7 +1427,7 @@ function attachGestures(bubble, icon, id, text, mine){
     icon.style.left = mine ? 'auto' : '-4px';
     icon.style.right = mine ? '-4px' : 'auto';
   });
-  const release = () => {
+  const release = e => {
     if (!dragging) return;
     dragging = false;
     clearTimeout(longTimer);
@@ -965,25 +1437,19 @@ function attachGestures(bubble, icon, id, text, mine){
     if (!longFired && dx > 55) {
       setReply(id, text, mine);
       if (navigator.vibrate) navigator.vibrate(10);
+    } else if (e && e.type === 'pointerup' && !longFired &&
+        Date.now() - downAt < 400 && Math.abs(dx) < 8 && Math.abs(dy) < 8 &&
+        !(downTarget && downTarget.closest && downTarget.closest('.blur-word,.quote'))) {
+      // single tap / click on a message = quick react (scrolls & swipes excluded above)
+      if (reactTarget === id) closeReactBar(); else openReactBar(bubble, id);
     }
-    dx = 0;
+    dx = 0; dy = 0;
   };
   bubble.addEventListener('pointerup', release);
   bubble.addEventListener('pointercancel', release);
-  bubble.addEventListener('dblclick', () => setReply(id, text, mine));
   bubble.addEventListener('contextmenu', e => { e.preventDefault(); openReactBar(bubble, id); });
 }
 
-/* ---------- emoji picker ---------- */
-const EMOJIS = ['😀','😂','😍','🥰','😎','🤔','😅','🙂','😉','😴','🥺','😢','😭','😡','🤯','🥳',
-  '❤️','💔','🔥','✨','🎉','👍','👏','🙏','💯','🌙','☀️','🌧️','☕','🍕','🎵','⚽'];
-EMOJIS.forEach(e => {
-  const b = document.createElement('button');
-  b.textContent = e;
-  b.onclick = () => { $('text').value += e; autoGrow(); $('text').focus(); };
-  $('emojiGrid').appendChild(b);
-});
-$('emojiBtn').onclick = () => $('emojiPanel').classList.toggle('on');
 
 /* ---------- next / menu actions ---------- */
 function disarmNext(){
@@ -994,6 +1460,7 @@ function disarmNext(){
   b.classList.remove('sure');
 }
 $('nextBtn').onclick = () => {
+  if (mode === 'ended') { startSearch(false); return; }
   if (!nextArmed) {
     nextArmed = true;
     const b = $('nextBtn');
@@ -1003,37 +1470,68 @@ $('nextBtn').onclick = () => {
     return;
   }
   disarmNext();
-  if (mode === 'demo') { resetChat(); mode = 'searching'; show('searching');
-    $('searchTitle').textContent = 'Finding your next stranger…';
-    demoTimer = setTimeout(() => connectDemo(false), 1000);
-  } else {
-    startSearch(false);
-  }
+  if (mode === 'ended' || mode === 'idle') { startSearch(false); return; }
+  endChat('next', 'You ended that chat.');
 };
-function closeMenu(){ $('menu').classList.remove('on'); }
-$('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('on'); };
-function endChat(reason, note){
-  if (mode === 'real') socket.emit(reason === 'report' ? 'report' : reason === 'block' ? 'block' : 'end');
+function closeMenu(){ $('menu').classList.remove('on'); $('menuScrim').classList.remove('on'); }
+$('menuBtn').onclick = e => { e.stopPropagation(); const open = $('menu').classList.toggle('on'); $('menuScrim').classList.toggle('on', open); };
+$('menuScrim').onclick = closeMenu;
+function endChat(reason, note, payload){
+  const wasDemo = mode === 'demo';
+  if (mode === 'real') socket.emit(reason === 'report' ? 'report' : reason === 'block' ? 'block' : 'end', payload || {});
   mode = 'ended';
-  setTyping(false);
+  setTyping(false); hideReconnect();
   $('chatTitle').textContent = 'Bond ended';
   sys(note);
   closeMenu();
+  showChatOver(!['report','block'].includes(reason), wasDemo);
 }
-$('mEnd').onclick = () => endChat('end', 'You let that bond go. Tap Next whenever you\'re ready for another.');
-$('mReport').onclick = () => endChat('report', '🚩 Reported — thank you for speaking up. We\'ll take a look. Tap Next to continue.');
-$('mBlock').onclick = () => endChat('block', '🚫 Blocked. You won\'t be paired with them again. Tap Next for a fresh bond.');
+$('mEnd').onclick = () => endChat('end', 'You ended that chat. Tap Next whenever you\'re ready for another.');
+const REPORT_REASONS = ['Spam, ads or selling', 'Bot or AI', 'Abuse or harassment', 'Underage or unsafe', 'Sexual content', 'Other'];
+let reportReason = null;
+REPORT_REASONS.forEach(r => {
+  const b = document.createElement('button');
+  b.className = 'reason';
+  b.innerHTML = '<span class="dot">✓</span><span></span>';
+  b.lastChild.textContent = r;
+  b.onclick = () => {
+    reportReason = r;
+    document.querySelectorAll('.reason').forEach(x => x.classList.toggle('sel', x === b));
+    $('reportSubmit').disabled = false;
+  };
+  $('reasonList').appendChild(b);
+});
+function closeReport(){ $('reportWrap').classList.remove('on'); }
+$('mReport').onclick = () => {
+  closeMenu();
+  reportReason = null;
+  document.querySelectorAll('.reason').forEach(x => x.classList.remove('sel'));
+  $('reportNote').value = '';
+  $('reportSubmit').disabled = true;
+  $('reportWrap').classList.add('on');
+};
+$('reportCancel').onclick = closeReport;
+$('reportWrap').addEventListener('click', e => { if (e.target === $('reportWrap')) closeReport(); });
+$('reportSubmit').onclick = () => {
+  if (!reportReason) return;
+  const note = $('reportNote').value.trim().slice(0, 300);
+  closeReport();
+  endChat('report', '🚩 Report submitted (' + reportReason + ') — thank you for speaking up. We\'ll take a look, and you won\'t be paired with them again. Tap Next to continue.',
+    { reason: reportReason, note });
+};
+$('mBlock').onclick = () => endChat('block', '🚫 Blocked. You won\'t be paired with them again. Tap Next for a fresh start.');
 $('mSave').onclick = () => {
   closeMenu();
-  const body = 'StrangerBond — a bond worth keeping\n' + new Date().toLocaleString() + '\n\n' +
+  const body = 'Strangerly — a chat worth keeping\n' + new Date().toLocaleString() + '\n\n' +
     chatLog.map(m => m.who + ': ' + m.text).join('\n') + '\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain' }));
-  a.download = 'strangerbond-chat.txt';
+  a.download = 'strangerly-chat.txt';
   a.click();
   URL.revokeObjectURL(a.href);
-  sys('🔖 Saved — this one bond gets to stick around.');
+  sys('🔖 Saved — this one chat gets to stick around.');
 };
+$('mSaveBrowser').onclick = () => { closeMenu(); saveChatInBrowser(); };
 $('mSound').onclick = () => {
   soundOn = !soundOn;
   $('soundSwitch').classList.toggle('on', soundOn);
@@ -1052,6 +1550,278 @@ function beep(freq){
   } catch(e){}
 }
 
+
+/* ---------- v10 features ---------- */
+function showReconnect(text){ $('reconnectBar').textContent = text; $('reconnectBar').classList.add('on'); }
+function hideReconnect(){ $('reconnectBar').classList.remove('on'); }
+
+const RUDE = new Set(('fuck fucking shit bitch bastard asshole dick pussy slut whore retard nigger faggot ' +
+  'madarchod banchod khankir magi chudi choda bal chudir bhai harami kutta shala sala ' +
+  'মাদারচোদ বানচোদ খানকি মাগি চুদি বাল হারামি কুত্তা শালা').split(/\s+/));
+function renderMessageText(bubble, text){
+  text.split(/(\s+)/).forEach(part => {
+    const clean = part.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (clean && RUDE.has(clean)) {
+      const sp = document.createElement('span');
+      sp.className = 'blur-word'; sp.textContent = part; sp.title = 'Tap to reveal';
+      sp.onclick = e => { e.stopPropagation(); sp.classList.toggle('shown'); };
+      bubble.appendChild(sp);
+    } else bubble.appendChild(document.createTextNode(part));
+  });
+}
+function safetyWarning(text){
+  const t = text.toLowerCase();
+  if (/(\+?880|0)1[3-9]\d{8}/.test(text.replace(/[\s-]/g,'')) || /\b\d{11}\b/.test(text.replace(/\s/g,'')))
+    return '⚠️ That looks like a phone number. Stay a stranger — sharing it is your choice, and it cannot be unsent.';
+  if (/(facebook|instagram|whatsapp|telegram|messenger|snapchat|tiktok|\.com|\.bd|https?:|www\.|@[a-z0-9_.]{3,})/i.test(t))
+    return '⚠️ That mentions a social account or link. Keep your other life separate unless you truly mean to share it.';
+  if (/(bkash|nagad|rocket|upay|send money|taka|৳|payment|pay me|loan)/i.test(t))
+    return '⚠️ Money came up. Strangers asking for money are a classic trap — never send any.';
+  return null;
+}
+
+function showMatchBanner(shared){
+  const card = document.createElement('div');
+  card.className = 'feature-card';
+  const opener = shared.length
+    ? 'You both love ' + shared[0] + ' — what got you into it?'
+    : 'What is one small thing that made you smile today?';
+  card.innerHTML = '<h3>✨ ' + (shared.length ? 'A shared spark' : 'A gentle start') + '</h3><p>' +
+    (shared.length ? 'You both picked <b></b>. ' : '') + 'Stuck for a first line? Borrow this one:</p>' +
+    '<p style="font-style:italic"></p><div class="row-btns"><button class="pill-btn primary">Use this opener</button></div>';
+  if (shared.length) card.querySelector('b').textContent = shared.join(', ');
+  card.querySelectorAll('p')[1].textContent = '“' + opener + '”';
+  card.querySelector('button').onclick = () => { $('text').value = opener; autoGrow(); $('text').focus(); };
+  $('msgs').appendChild(card); scrollMsgs();
+}
+
+function saveChatInBrowser(){
+  if (!chatLog.length) { sys('Nothing to save yet — say hello first.'); return; }
+  const saved = store.get('sb-saved', []).filter(x => Date.now() - x.ts < 86400000);
+  saved.unshift({ ts: Date.now(), log: chatLog.slice() });
+  store.set('sb-saved', saved.slice(0, 20));
+  sys('🔖 Saved in this browser for 24 hours. Find it under the bookmark on the home screen.');
+}
+function downloadChat(){
+  const body = 'Strangerly — a chat worth keeping\n' + new Date().toLocaleString() + '\n\n' +
+    chatLog.map(m => m.who + ': ' + m.text).join('\n') + '\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([body], { type: 'text/plain' }));
+  a.download = 'strangerly-chat.txt'; a.click(); URL.revokeObjectURL(a.href);
+}
+
+function showChatOver(canTalkAgain, wasDemo){
+  document.querySelectorAll('.chat-over').forEach(e => e.remove());
+  const card = document.createElement('div');
+  card.className = 'feature-card chat-over';
+  card.innerHTML = '<h3>That chat has ended</h3><p>' +
+    (canTalkAgain ? 'Miss them already? If you both tap Talk again within a minute, the chat reopens.' : 'Ready when you are.') +
+    '</p><div class="row-btns">' +
+    (canTalkAgain ? '<button class="pill-btn primary" data-act="again">Talk again · <span>60</span>s</button>' : '') +
+    '<button class="pill-btn" data-act="new">New chat</button>' +
+    '<button class="pill-btn" data-act="save">Save chat</button>' +
+    '<button class="pill-btn" data-act="home">Home</button></div>' +
+    '<p data-note style="margin:11px 0 0"></p>';
+  $('msgs').appendChild(card); scrollMsgs();
+  const note = card.querySelector('[data-note]');
+  card.querySelector('[data-act="new"]').onclick = () => startSearch(false);
+  card.querySelector('[data-act="save"]').onclick = () => { saveChatInBrowser(); downloadChat(); };
+  card.querySelector('[data-act="home"]').onclick = () => { mode = 'idle'; show('home'); };
+  const againBtn = card.querySelector('[data-act="again"]');
+  if (againBtn) {
+    let left = 60;
+    clearInterval(talkAgainTimer);
+    talkAgainTimer = setInterval(() => {
+      left--;
+      const sp = againBtn.querySelector('span');
+      if (sp) sp.textContent = Math.max(left, 0);
+      if (left <= 0) { clearInterval(talkAgainTimer); againBtn.disabled = true; againBtn.textContent = 'Talk again expired'; }
+    }, 1000);
+    againBtn.onclick = () => {
+      if (wasDemo) {
+        clearInterval(talkAgainTimer); card.remove();
+        mode = 'demo'; $('chatTitle').innerHTML = 'Your stranger<span class="demo-tag">PRACTICE</span>';
+        sys('✦ Same practice partner, back again.');
+        demoSay('Oh, you came back. I like that. Where were we?', 800);
+        return;
+      }
+      againBtn.disabled = true;
+      note.textContent = 'Waiting for your stranger to tap Talk again too…';
+      socket.emit('talk-again');
+    };
+  }
+}
+socket.on('talk-again-request', () => {
+  sys('✦ Your stranger wants to talk again — tap Talk again on the card above.');
+  beep(990);
+});
+socket.on('talk-again-result', (r) => {
+  if (r && !r.ok) sys('That chat cannot reopen now — it may have expired, or your stranger moved on.');
+});
+
+/* friends */
+function getFriends(){ return store.get('sb-friends', []); }
+function backupString(){
+  try { return 'SBK1.' + btoa(unescape(encodeURIComponent(JSON.stringify(getFriends())))); } catch(e){ return ''; }
+}
+function saveFriend(code){
+  if (!code) return;
+  const friends = getFriends();
+  if (!friends.some(f => f.code === code)) {
+    friends.unshift({ code, name: 'Stranger ' + code.slice(-4), ts: Date.now() });
+    store.set('sb-friends', friends);
+  }
+}
+function maybeFriendOffer(){
+  if (friendOfferShown || myCount < 10 || theirCount < 10) return;
+  friendOfferShown = true;
+  showFriendOffer();
+}
+socket.on('friend-offer', () => { if (!friendOfferShown) { friendOfferShown = true; showFriendOffer(); } });
+function showFriendOffer(){
+  const card = document.createElement('div');
+  card.className = 'feature-card friend-offer';
+  card.innerHTML = '<h3>💛 This chat feels worth keeping</h3>' +
+    '<p>You have both said plenty. If you both agree, you can stay in touch as Strangerly friends — still no names, no numbers.</p>' +
+    '<div class="row-btns"><button class="pill-btn primary" data-yes>Stay in touch</button>' +
+    '<button class="pill-btn" data-no>Keep it fleeting</button></div><p data-note style="margin:11px 0 0"></p>';
+  $('msgs').appendChild(card); scrollMsgs();
+  const note = card.querySelector('[data-note]');
+  card.querySelector('[data-yes]').onclick = () => {
+    friendAccepted = true;
+    card.querySelector('[data-yes]').disabled = true;
+    if (mode === 'demo') {
+      saveFriend('SB-DEMO-' + (demoPersona ? demoPersona.name.toUpperCase() : 'PAL'));
+      note.textContent = 'Saved. Find them under 👥 on the home screen.';
+    } else {
+      note.textContent = 'Waiting for your stranger to agree too…';
+      socket.emit('friend-accept');
+    }
+  };
+  card.querySelector('[data-no]').onclick = () => {
+    if (mode === 'real') socket.emit('friend-decline');
+    card.remove();
+  };
+}
+socket.on('friend-accept-request', () => sys('💛 Your stranger would like to stay in touch — tap Stay in touch above if you feel the same.'));
+socket.on('friend-confirmed', (info) => {
+  saveFriend(info && info.code);
+  sys('💛 You are Strangerly friends now. Find them under 👥 on the home screen, and keep your backup code safe.');
+  beep(1175);
+});
+socket.on('friend-declined', () => sys('Your stranger prefers to keep this chat fleeting. That is the magic of it, too.'));
+
+function openFriends(){
+  $('myCode').textContent = myCode;
+  $('backupCode').textContent = backupString();
+  $('friendsNote').textContent = '';
+  const list = $('friendList'); list.innerHTML = '';
+  const friends = getFriends();
+  if (!friends.length) list.innerHTML = '<p>No friends yet. Chat a while — after you have both sent 10 messages, we will offer to stay in touch.</p>';
+  friends.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'friend-row';
+    row.innerHTML = '<b></b><button class="pill-btn primary">Chat now</button>';
+    row.querySelector('b').innerHTML = '';
+    row.querySelector('b').append(document.createTextNode(f.name));
+    const sm = document.createElement('small'); sm.textContent = f.code;
+    row.querySelector('b').appendChild(sm);
+    row.querySelector('button').onclick = () => {
+      $('friendsNote').textContent = 'Calling your friend… if they are here, they will see your invite.';
+      socket.emit('friend-invite', { code: f.code });
+    };
+    list.appendChild(row);
+  });
+  $('friendsWrap').classList.add('on');
+}
+$('copyCode').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(myCode); $('friendsNote').textContent = 'Your friend code is copied.'; };
+$('copyBackup').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(backupString()); $('friendsNote').textContent = 'Backup code copied — keep it somewhere safe.'; };
+$('restoreBtn').onclick = () => {
+  const v = $('restoreInput').value.trim();
+  try {
+    if (!v.startsWith('SBK1.')) throw new Error('bad');
+    const arr = JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
+    if (!Array.isArray(arr)) throw new Error('bad');
+    const merged = getFriends();
+    arr.forEach(f => { if (f && f.code && !merged.some(x => x.code === f.code)) merged.push(f); });
+    store.set('sb-friends', merged);
+    $('restoreInput').value = '';
+    openFriends();
+    $('friendsNote').textContent = 'Friends restored. Welcome back.';
+  } catch(e) { $('friendsNote').textContent = 'That backup code does not look right — check it and try again.'; }
+};
+socket.on('friend-invite-result', (r) => {
+  const note = $('friendsNote');
+  if (r && r.ok) { if (note) note.textContent = 'Invite sent — waiting for your friend…'; }
+  else if (note) note.textContent = r && r.reason === 'busy'
+    ? 'Your friend is in a chat right now. Try again in a little while.'
+    : 'Your friend is not here right now. Try again later.';
+});
+socket.on('friend-invite', (info) => {
+  inviteFrom = info && info.from;
+  $('inviteText').textContent = 'One of your Strangerly friends (' + (inviteFrom || 'a friend') + ') wants to chat now.';
+  $('inviteWrap').classList.add('on');
+  beep(1175);
+});
+$('inviteAccept').onclick = () => {
+  $('inviteWrap').classList.remove('on');
+  $('friendsWrap').classList.remove('on');
+  resetChat(); mode = 'searching'; show('searching');
+  $('searchTitle').textContent = 'Joining your friend…';
+  socket.emit('friend-invite-accept', { code: inviteFrom });
+};
+$('inviteDecline').onclick = () => {
+  $('inviteWrap').classList.remove('on');
+  socket.emit('friend-invite-decline', { code: inviteFrom });
+};
+socket.on('friend-invite-declined', () => sys('Your friend cannot chat right now. Another time, perhaps.'));
+
+/* saved chats */
+function openSaved(){
+  const saved = store.get('sb-saved', []).filter(x => Date.now() - x.ts < 86400000);
+  store.set('sb-saved', saved);
+  const list = $('savedList'); list.innerHTML = '';
+  $('savedView').style.display = 'none';
+  if (!saved.length) list.innerHTML = '<p>Nothing saved yet. In a chat, open ⋮ and choose Save in this browser.</p>';
+  saved.forEach((item, i) => {
+    const b = document.createElement('button');
+    b.className = 'saved-row';
+    const left = Math.max(1, Math.round((86400000 - (Date.now() - item.ts)) / 3600000));
+    b.innerHTML = '<b style="flex:1"></b><span>Read</span>';
+    b.querySelector('b').append(document.createTextNode(new Date(item.ts).toLocaleString()));
+    const sm = document.createElement('small');
+    sm.textContent = item.log.length + ' messages · gone in about ' + left + 'h';
+    b.querySelector('b').appendChild(sm);
+    b.onclick = () => {
+      const v = $('savedView');
+      v.style.display = 'block';
+      v.textContent = item.log.map(m => m.who + ': ' + m.text).join('\n');
+    };
+    list.appendChild(b);
+  });
+  $('savedWrap').classList.add('on');
+}
+
+/* feedback + sheet closing */
+document.querySelectorAll('[data-close]').forEach(b =>
+  b.onclick = () => $(b.dataset.close).classList.remove('on'));
+document.querySelectorAll('.sheet-wrap').forEach(w =>
+  w.addEventListener('click', e => { if (e.target === w) w.classList.remove('on'); }));
+$('feedbackSave').onclick = () => {
+  const text = $('feedbackText').value.trim();
+  if (!text) { $('feedbackNote').textContent = 'Write a little something first.'; return; }
+  const all = store.get('sb-feedback', []);
+  all.unshift({ ts: Date.now(), type: $('feedbackType').value, text });
+  store.set('sb-feedback', all.slice(0, 50));
+  $('feedbackText').value = '';
+  $('feedbackNote').textContent = 'Saved on this phone — thank you. Use Open email app to send it to the site owner.';
+};
+$('feedbackMail').onclick = () => {
+  const subject = encodeURIComponent('Strangerly feedback (' + $('feedbackType').value + ')');
+  const body = encodeURIComponent($('feedbackText').value.trim());
+  location.href = 'mailto:?subject=' + subject + '&body=' + body;
+};
+
 /* ---------- demo stranger ---------- */
 const PERSONAS = [
   { name: 'Maya', emoji: '🦋', open: 'Hi, stranger. Maya here — tell me something you would only tell someone you will never meet.' },
@@ -1065,7 +1835,7 @@ function connectDemo(auto){
   demoPersona = PERSONAS[demoIdx];
   mode = 'demo';
   enterChat(true);
-  if (auto) sys('Nobody real was free just now, so a practice partner stepped in. Real bonds return the moment someone arrives.');
+  if (auto) sys('Nobody real was free just now, so a practice partner stepped in. Real strangers return the moment someone arrives.');
   demoSay(demoPersona.open, 900);
 }
 function demoSay(text, delay, quote){
