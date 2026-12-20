@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "description": "StrangerBond \u2014 a bond with someone you'll never meet. Anonymous text chat.",
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "server.js",
+  "name": "strangerbond",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "version": "7.0.0"
+}
