@@ -253,6 +253,25 @@ io.on('connection', (socket) => {
     }
   });
 
+  // Live draft check while typing: banned-word warning + self-harm popup.
+  // The banned list stays on the server (never sent to clients, no admin
+  // secrets involved); draft text is only checked, never stored or logged,
+  // and typing alone never earns a strike — only a send attempt does.
+  socket.on('check-draft', (data, ack) => {
+    if (typeof ack !== 'function') return;
+    if (!socket.data.identity) { ack({ bad: false, selfHarm: false }); return; }
+    const now = Date.now();
+    if (now - (socket.data.lastDraftCheck || 0) < 200) { ack({ bad: false, selfHarm: false, throttled: true }); return; }
+    socket.data.lastDraftCheck = now;
+    const text = String((data && data.text) || '').slice(0, config.maxMessageLength);
+    const low = text.toLowerCase();
+    ack({
+      seq: data && data.seq,
+      bad: !!bannedWordIn(text),
+      selfHarm: SELF_HARM.some(w => low.includes(w)),
+    });
+  });
+
   socket.on('typing', (v) => { const p = partnerOf(socket); if (p) p.emit('typing', !!v); });
   socket.on('seen', () => { const p = partnerOf(socket); if (p) p.emit('seen'); });
   socket.on('reaction', (data) => {
