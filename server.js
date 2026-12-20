@@ -49,6 +49,7 @@ const DEFAULT_ICEBREAKERS = [
 let store = {
   reports: [], feedback: [], bans: {}, strikes: {}, blocks: {},
   protectedDetails: [], appeals: [], helpReports: [], dangerAlerts: [], warnings: {},
+  offlineMessages: {}, friendLinks: {},
   bannedWords: [...DEFAULT_BANNED], icebreakers: [...DEFAULT_ICEBREAKERS],
   notice: '', autoBanThreshold: 5,
   sponsor: { enabled: false, title: '', text: '', url: '', image: '', button: '' },
@@ -60,6 +61,44 @@ try {
     store = { ...store, ...loaded, stats: { ...store.stats, ...(loaded.stats || {}) } };
   }
 } catch (e) { console.log('data.json load skipped:', e.message); }
+// Offline friend messages: friends only (mutual friend link, see below),
+// stored until the friend next opens WeStrangers, then deleted on ack.
+// Hard limits + 7-day expiry keep the queue small and private by default.
+const OFFLINE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const OFFLINE_MAX_PER_RECIPIENT = 50;
+const OFFLINE_MAX_PER_PAIR = 20;
+if (!store.offlineMessages || typeof store.offlineMessages !== 'object') store.offlineMessages = {};
+if (!store.friendLinks || typeof store.friendLinks !== 'object') store.friendLinks = {};
+function pruneOffline() {
+  const now = Date.now(); let changed = false;
+  for (const [to, list] of Object.entries(store.offlineMessages)) {
+    if (!Array.isArray(list)) { delete store.offlineMessages[to]; changed = true; continue; }
+    const kept = list.filter(m => m && m.expiresAt > now).slice(-OFFLINE_MAX_PER_RECIPIENT);
+    if (kept.length !== list.length) changed = true;
+    if (kept.length) store.offlineMessages[to] = kept;
+    else delete store.offlineMessages[to];
+  }
+  return changed;
+}
+function mutualFriends(a, b) {
+  return (store.friendLinks[a] || []).includes(b) && (store.friendLinks[b] || []).includes(a);
+}
+function linkFriends(a, b) {
+  [ [a, b], [b, a] ].forEach(([x, y]) => {
+    if (!Array.isArray(store.friendLinks[x])) store.friendLinks[x] = [];
+    if (!store.friendLinks[x].includes(y)) store.friendLinks[x] = [...store.friendLinks[x], y].slice(-100);
+  });
+}
+function unlinkFriends(a, b) {
+  if (Array.isArray(store.friendLinks[a])) store.friendLinks[a] = store.friendLinks[a].filter(x => x !== b);
+  if (Array.isArray(store.friendLinks[b])) store.friendLinks[b] = store.friendLinks[b].filter(x => x !== a);
+  // Removing a friend also drops anything still queued between the pair.
+  if (Array.isArray(store.offlineMessages[a]))
+    store.offlineMessages[a] = store.offlineMessages[a].filter(m => m.from !== b);
+  if (Array.isArray(store.offlineMessages[b]))
+    store.offlineMessages[b] = store.offlineMessages[b].filter(m => m.from !== a);
+}
+pruneOffline();
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
@@ -159,6 +198,10 @@ function banIdFor(id){const b=store.bans[id];if(!b)return null;
 function banPayload(id,msg){const b=store.bans[id]||{};return {message:msg||'You have been banned from WeStrangers.',
  banId:banIdFor(id),reason:b.reason||'',at:b.at||null}}
 function makeBan(id,reason,auto){if(store.bans[id])return store.bans[id];
+ // a banned sender's queued offline messages never deliver
+ for(const to of Object.keys(store.offlineMessages||{}))
+  store.offlineMessages[to]=(store.offlineMessages[to]||[]).filter(m=>m.from!==id);
+ delete store.offlineMessages[id];
  store.bans[id]={at:Date.now(),reason,auto:!!auto,banId:'BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase()};
  store.stats.bans=(store.stats.bans||0)+1;save();return store.bans[id]}
 function quietZone(id){return (store.strikes[id]||0)>=3}
@@ -218,6 +261,18 @@ function transparencyData(){return {chats:store.stats.chats,messages:store.stats
  activeBans:Object.keys(store.bans).length,appeals:(store.appeals||[]).length,
  dangerAlerts:(store.dangerAlerts||[]).length,protectedCount:(store.protectedDetails||[]).length,
  avgRating:store.stats.ratings?+(store.stats.ratingSum/store.stats.ratings).toFixed(1):null,online:onlineCount()}}
+function deliverOffline(identity) {
+  pruneOffline();
+  const list = store.offlineMessages[identity] || [];
+  if (!list.length) return 0;
+  const set = socketsByIdentity.get(identity);
+  if (!set || !set.size) return 0;
+  // Deleted only when the client acks (it stores them on-device first),
+  // so a disconnect mid-delivery cannot lose a message; the client
+  // dedupes by id if a batch is ever delivered twice.
+  set.forEach(s => s.emit('offline-messages', list));
+  return list.length;
+}
 function notifyWatchers(identity, online, profile, country) {
   const set = watchers.get(identity);
   if (set) set.forEach(s => s.emit('friend-presence', { identity, online, profile, country: country || null }));
@@ -303,7 +358,8 @@ function adminData() {
     transparency: transparencyData(),
     bannedWords: store.bannedWords, icebreakers: store.icebreakers,
     notice: store.notice, autoBanThreshold: store.autoBanThreshold,
-    stats: { ...store.stats, online: onlineCount(), waiting: queue.length, activeChats: pairs.size },
+    stats: { ...store.stats, online: onlineCount(), waiting: queue.length, activeChats: pairs.size,
+      offlineQueued: Object.values(store.offlineMessages || {}).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0) },
   };
 }
 
@@ -324,10 +380,16 @@ io.on('connection', (socket) => {
     socket.data.profile = cleanProfile(data.profile);
     if (!socketsByIdentity.has(identity)) socketsByIdentity.set(identity, new Set());
     socketsByIdentity.get(identity).add(socket);
-    (data.friends || []).slice(0, 100).forEach(fid => {
+    const claimedFriends = [...new Set((data.friends || []).map(f => String(f).slice(0, 80)))]
+      .filter(fid => fid && fid !== identity).slice(0, 100);
+    claimedFriends.forEach(fid => {
       if (!watchers.has(fid)) watchers.set(fid, new Set());
       watchers.get(fid).add(socket);
     });
+    // Friendships live in each browser; the server only remembers each
+    // side's claimed list so an offline message can require BOTH sides
+    // to list each other (friends only, never arbitrary identities).
+    store.friendLinks[identity] = claimedFriends; save();
     const friendsOnline = (data.friends || []).filter(fid => {
       const s = socketsByIdentity.get(fid); return s && s.size > 0;
     });
@@ -336,6 +398,7 @@ io.on('connection', (socket) => {
       captcha: { a: socket.data.captchaA, b: socket.data.captchaB }, ...publicSettings() });
     notifyWatchers(identity, true, socket.data.profile, socket.data.country);
     broadcastOnline();
+    deliverOffline(identity); // friend messages sent while offline arrive now
   });
 
   socket.on('profile', (p) => { socket.data.profile = cleanProfile(p); });
@@ -520,6 +583,7 @@ io.on('connection', (socket) => {
     if (!partner) return;
     if (data && data.accept) {
       const pr = pairs.get(pairOf.get(socket.id)); if (pr) pr.friend = true;
+      linkFriends(socket.data.identity, partner.data.identity); save();
       socket.emit('friend-added', { identity: partner.data.identity, ...partner.data.profile, country: partner.data.country || null });
       partner.emit('friend-added', { identity: socket.data.identity, ...socket.data.profile, country: socket.data.country || null });
     } else partner.emit('friend-declined');
@@ -527,6 +591,7 @@ io.on('connection', (socket) => {
   socket.on('friend-remove', (data) => {
     if (!socket.data.identity || !data || !data.to) return;
     const to = String(data.to).slice(0, 80);
+    unlinkFriends(socket.data.identity, to); save();
     // stop presence watching both ways
     const w1 = watchers.get(to); if (w1) w1.delete(socket);
     const theirs = socketsByIdentity.get(to);
@@ -553,6 +618,79 @@ io.on('connection', (socket) => {
     endPair(socket, 'next'); endPair(inv.from, 'next');
     queue = queue.filter(q => q.socket.id !== socket.id && q.socket.id !== inv.from.id);
     startPair(inv.from, socket, { friend: true, scope: 'bd', shared: [] });
+  });
+
+  // Message a friend who may be offline: queued on the server and
+  // delivered when they next open WeStrangers (deleted on their ack,
+  // or after 7 days). Friends only — both sides must list each other.
+  socket.on('friend-message', (data) => {
+    const fail = (message) => socket.emit('friend-message-error',
+      { id: data && String(data.id || '').slice(0, 60), message });
+    if (!socket.data.identity || !data) return;
+    const to = String(data.to || '').slice(0, 80);
+    const text = String(data.text || '').slice(0, config.maxMessageLength).trim();
+    if (!to || to === socket.data.identity || !text) return;
+    if (isBanned(socket.data.identity) || isBanned(to)) { fail('This message could not be sent.'); return; }
+    if (!mutualFriends(socket.data.identity, to)) {
+      fail('Offline messages are for friends only. Your friend may need to open WeStrangers once so the friendship is recognised.');
+      return;
+    }
+    if ((store.blocks[to] || []).includes(socket.data.identity)) { fail('This message could not be sent.'); return; }
+    const now = Date.now();
+    socket.data.msgTimes = socket.data.msgTimes.filter(t => now - t < config.rateWindowMs);
+    if (socket.data.msgTimes.length >= config.rateBurst) { fail('Slow down a little 🐢'); return; }
+    socket.data.msgTimes.push(now);
+    // Same safety filter as a live friend chat: banned words, protected
+    // details and phone numbers never send; links/socials are allowed.
+    const prot = protectedHit(text);
+    const contact = prot ? 'protected' : contactKind(text, true);
+    const bad = bannedWordIn(text);
+    if (bad || contact) {
+      store.stats.blocked = (store.stats.blocked || 0) + 1; save();
+      const autoBanned = addStrike(socket.data.identity, bad ? 'banned words' : 'sharing private details');
+      fail(bad ? 'That word is not allowed here. Please keep it kind.'
+        : contact === 'phone' ? 'Phone numbers cannot be shared here.'
+        : 'That detail is protected and cannot be shared.');
+      if (autoBanned) socket.emit('banned', banPayload(socket.data.identity, 'You have been banned for repeated rule breaking.'));
+      return;
+    }
+    pruneOffline();
+    const queueFor = store.offlineMessages[to] || [];
+    if (queueFor.length >= OFFLINE_MAX_PER_RECIPIENT ||
+        queueFor.filter(m => m.from === socket.data.identity).length >= OFFLINE_MAX_PER_PAIR) {
+      fail('Their inbox is full right now. Try again after they come online.');
+      return;
+    }
+    if (dangerHit(text)) {
+      if (!Array.isArray(store.dangerAlerts)) store.dangerAlerts = [];
+      store.dangerAlerts.push({ id: crypto.randomUUID(), at: now, identity: socket.data.identity,
+        name: socket.data.profile.nickname, text: text.slice(0, 300) });
+      if (store.dangerAlerts.length > 500) store.dangerAlerts = store.dangerAlerts.slice(-500);
+      addStrike(socket.data.identity, 'danger alerts');
+    }
+    const msg = {
+      id: String(data.id || crypto.randomUUID()).slice(0, 60),
+      from: socket.data.identity,
+      profile: { nickname: socket.data.profile.nickname, avatar: socket.data.profile.avatar },
+      country: socket.data.country || null,
+      text, at: now, expiresAt: now + OFFLINE_TTL_MS,
+    };
+    if (!Array.isArray(store.offlineMessages[to])) store.offlineMessages[to] = [];
+    store.offlineMessages[to].push(msg);
+    store.stats.messages++; save();
+    const deliveredNow = deliverOffline(to) > 0;
+    socket.emit('friend-message-sent', { id: msg.id, to, queued: !deliveredNow });
+    const low = text.toLowerCase();
+    if (SELF_HARM.some(w => low.includes(w))) socket.emit('selfharm-popup');
+  });
+  socket.on('offline-messages-ack', (data) => {
+    if (!socket.data.identity || !data || !Array.isArray(data.ids)) return;
+    const ids = new Set(data.ids.map(x => String(x).slice(0, 60)).slice(0, 100));
+    const list = store.offlineMessages[socket.data.identity] || [];
+    const kept = list.filter(m => !ids.has(m.id));
+    if (kept.length) store.offlineMessages[socket.data.identity] = kept;
+    else delete store.offlineMessages[socket.data.identity];
+    if (kept.length !== list.length) save();
   });
 
   socket.on('protect-submit', (data) => {

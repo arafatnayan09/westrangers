@@ -143,6 +143,19 @@ html[data-theme="light"] .chip-row .row-label{color:var(--pink)}
 .remove-btn:hover{color:#f87171;border-color:rgba(248,113,113,.5)}
 .remove-btn.sure{background:#dc2626;border-color:#dc2626;color:#fff}
 .friends-empty{text-align:center;color:var(--muted);padding:16px 8px 10px;line-height:1.6;font-size:14px}
+.friend-row{flex-wrap:wrap}
+.friend-acts{display:flex;gap:7px;flex:none;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.msg-btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;transition:transform .16s;font-family:inherit;white-space:nowrap}
+.msg-btn:hover{transform:scale(1.05)}
+.unread-badge{display:inline-block;background:linear-gradient(90deg,var(--pink),#0d9488);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;margin-left:6px;vertical-align:2px}
+#offlineThread{display:flex;flex-direction:column;gap:7px;max-height:38dvh;overflow-y:auto;padding:6px 2px;margin:10px 0;text-align:left}
+#offlineThread:empty{display:none}
+.thread-msg{width:fit-content;max-width:88%;padding:9px 13px;border-radius:17px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.thread-msg.them{background:var(--bubble-them);border:1px solid var(--line);border-bottom-left-radius:6px}
+.thread-msg.mine{background:linear-gradient(120deg,var(--pink),var(--pink2));color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.thread-msg.failed{opacity:.55}
+.thread-meta{font-size:10.5px;color:var(--muted);align-self:flex-end;margin-top:-4px}
+#offlineText{min-height:64px}
 .footer-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 4px;text-align:center;color:var(--faint);font-size:13px;padding:16px 10px 4px;line-height:2;max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
 .footer-links a{color:var(--muted);text-decoration:none;cursor:pointer;margin:0 5px;white-space:nowrap}
 .footer-links>div{flex-basis:100%}
@@ -818,7 +831,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li>Keep private things private — no phone numbers, links, socials or addresses.</li>
    <li>Humans only: no bots or AI agents chatting in your place.</li>
    <li>Anything you choose to share, the other person can see and keep. We cannot take it back.</li></ul></div>
-  <div class="card policy-card"><h3>4. Friends &amp; your secret code</h3><p>Friend requests work without sign-up: a secret identity code lives in your browser and your friends are tied to it. Keep your backup code safe — if you clear your browser or lose the code, we cannot restore your friends for you.</p></div>
+  <div class="card policy-card"><h3>4. Friends &amp; your secret code</h3><p>Friend requests work without sign-up: a secret identity code lives in your browser and your friends are tied to it. Keep your backup code safe — if you clear your browser or lose the code, we cannot restore your friends for you.</p><p>You can also leave a friend a message while they are offline. It waits on the server for up to 7 days, is delivered when they next open WeStrangers, and is then deleted from the server. Offline messages are for friends only.</p></div>
   <div class="card policy-card"><h3>5. Private details stay private</h3><ul>
    <li><b>Phone numbers never send</b> — not to strangers, not even to friends. Messages containing a number are stopped, with a small red note only the sender sees.</li>
    <li><b>Links and socials</b> are stopped in stranger chats. Between two people who both chose to be friends, social names and links are allowed — phone numbers still are not.</li>
@@ -846,7 +859,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <p>Last updated: 20 December 2026. WeStrangers keeps as little as possible. No accounts, no ad networks, no tracking cookies, no outside analytics — and we never sell or share your data.</p></div>
   <div class="card policy-card"><h3>In short</h3><ul>
    <li><b>Nobody reads your chats.</b> Only you and your stranger see them. The exception: if a chat is reported, the report details go to the admin for review.</li>
-   <li><b>Chats are not stored.</b> Messages pass through the server to the other person and are gone when the chat ends. Saving a chat downloads it to your own device only.</li>
+   <li><b>Chats are not stored.</b> Messages pass through the server to the other person and are gone when the chat ends. Saving a chat downloads it to your own device only. The one exception: a message you leave for an offline friend waits on the server until they next open WeStrangers (7 days at most), then it is deleted from the server.</li>
    <li><b>No account, no name, no phone, no email.</b> We never ask who you are.</li>
    <li><b>Only your country is shown</b> to your stranger (from your timezone or network region) — never your city or IP address.</li></ul></div>
   <div class="card policy-card"><h3>What lives on your device</h3><p>Your nickname, avatar, preferences, friends list and a <b>secret identity code</b> are stored in your own browser. That code is how friends can find you again without sign-up. Your backup code can restore it on another device — anyone with the code can use it, so keep it private.</p></div>
@@ -857,9 +870,10 @@ html[data-theme="light"] .particle{opacity:.65}
    <li><b>Feedback:</b> messages you send us, plus any contact detail you choose to add, are stored for the admin to read.</li>
    <li><b>Protected details:</b> a number or account you ask us to protect is stored only so sharing it can be blocked. It is never shown to strangers.</li>
    <li><b>Danger alerts:</b> a message that looks like a serious threat is saved for the admin, even without a report.</li>
+   <li><b>Offline friend messages:</b> stored on the server only until your friend next opens WeStrangers and their device confirms receipt — then deleted. Undelivered messages are deleted after 7 days. Nobody reads them; they are never shown to anyone but your friend.</li>
    <li><b>Sponsor cards:</b> if a card marked “Sponsored” ever appears, it does not track you and the sponsor learns nothing about you.</li>
    <li><b>Saved chats</b> download to your own device only. We cannot see or delete your copy — keep it private.</li></ul></div>
-  <div class="card policy-card"><h3>Honest note about storage</h3><p>WeStrangers currently runs on a free hosting tier with temporary storage. Reports, bans, feedback and settings are kept while the server runs, but may reset when it restarts or is redeployed. When WeStrangers moves to permanent storage, this page will say so.</p>
+  <div class="card policy-card"><h3>Honest note about storage</h3><p>WeStrangers currently runs on a free hosting tier with temporary storage. Reports, bans, feedback, settings and undelivered offline friend messages are kept while the server runs, but may reset when it restarts or is redeployed. When WeStrangers moves to permanent storage, this page will say so.</p>
    <p>Questions? Use the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
@@ -890,7 +904,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <li>Tap <b>+</b> to send a friend request. It becomes ✓ when you are friends.</li>
    <li><b>Next</b> asks “Sure?” before finding a new stranger.</li>
    <li>The ⋮ menu holds report, block, save chat, sound and theme.</li></ul></div>
-  <div class="card policy-card"><h3>Friends without sign-up</h3><p>Your friends are tied to a secret code in your browser. Copy your <b>backup code</b> from the home page to restore friends on another phone. Clearing browser data without the code means starting fresh.</p>
+  <div class="card policy-card"><h3>Friends without sign-up</h3><p>Your friends are tied to a secret code in your browser. Copy your <b>backup code</b> from the home page to restore friends on another phone. Clearing browser data without the code means starting fresh.</p><p>Friend offline? Tap <b>💌 Message</b> beside their name and leave a message — they will get it when they next open WeStrangers. New messages show as a badge in your friends list.</p>
    <p>Still stuck? Check the <span class="inline-link" data-policy="faq">FAQ</span>, see what's new on <span class="inline-link" data-policy="updates">Updates</span>, learn to <span class="inline-link" data-policy="fakes">spot fakes</span>, or tell us on the <span class="inline-link" data-policy="feedback">Feedback</span> page. <span class="support-email"></span></p></div>
   <div class="card policy-card"><h3>🚩 Report something serious</h3>
    <p>For things the in-chat Report button cannot cover — a serious threat, or someone from here contacting you elsewhere — tell us here. Include roughly when the chat happened.</p>
@@ -996,6 +1010,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
+  <div class="card policy-card"><h3>20 December 2026 — Offline friend messages</h3><p>Friend offline? Tap 💌 Message beside their name — your message waits safely and reaches them when they next open WeStrangers. Unread messages show as a badge in your friends list.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Humans only</h3><p>No bot or practice chat — every chat is with a real person. The interest box now appears only when you share an interest.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — New name: WeStrangers</h3><p>Same place, same people, new name. WeStrangers it is — everything else works exactly as before.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Safety &amp; openness</h3><ul>
@@ -1022,7 +1037,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <details class="card faq"><summary>Someone is spreading my number. Help!</summary><p>Use <span class="inline-link" data-policy="protect">Protect my details</span> — every message trying to share it will be blocked.</p></details>
   <details class="card faq"><summary>Why was my message not sent?</summary><p>It likely contained a banned word, a phone number, a link in a stranger chat, or a protected detail. Only you see the red note. If it was a mistake, tell us on the <span class="inline-link" data-policy="feedback">Feedback</span> page.</p></details>
   <details class="card faq"><summary>I was banned. What now?</summary><p>Your ban screen shows a Ban ID. Appeal on the <span class="inline-link" data-policy="appeal">ban appeal</span> page — every appeal is read by a person.</p></details>
-  <details class="card faq"><summary>Are my chats stored?</summary><p>No. Chats pass through and are gone when they end, unless reported or saved by you to your own device. See the <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</p></details>
+  <details class="card faq"><summary>Are my chats stored?</summary><p>No. Chats pass through and are gone when they end, unless reported or saved by you to your own device. Only a message left for an offline friend waits on the server until they return (7 days at most), then it is deleted. See the <span class="inline-link" data-policy="privacy">Privacy Policy</span>.</p></details>
   <details class="card faq"><summary>Why a tiny maths question?</summary><p>It is a light human check that keeps bots out. You solve it once per visit.</p></details>
   <div class="policy-links"><a data-policy="respect">💗 Respect</a><a data-policy="terms">Terms</a><a data-policy="privacy">Privacy</a><a data-policy="safety">Safety</a><a data-policy="help">Help</a><a data-policy="feedback">Feedback</a></div>
  </div></section>
@@ -1121,6 +1136,17 @@ html[data-theme="light"] .particle{opacity:.65}
  <p id="inviteText">Join the chat now?</p>
  <div class="row"><button class="ghost-btn" id="inviteDecline">Decline</button>
  <button class="big-btn" id="inviteAccept" style="margin-top:0">Chat now 💬</button></div>
+</div>
+
+<!-- offline friend message -->
+<div class="sheet" id="offlineSheet" style="text-align:left">
+ <h3 id="offlineTitle" style="text-align:center">Message your friend 💌</h3>
+ <p id="offlineSub" style="text-align:center"></p>
+ <div id="offlineThread"></div>
+ <textarea id="offlineText" maxlength="500" placeholder="Write a message…"></textarea>
+ <p style="font-size:12.5px;text-align:center">If they're offline, your message waits on the server for up to 7 days and is deleted once delivered. Friends only — phone numbers still never send.</p>
+ <div class="row"><button class="ghost-btn" data-close>Close</button>
+ <button class="big-btn" id="offlineSend" style="margin-top:0">Send 💌</button></div>
 </div>
 
 <!-- chat over -->
@@ -1223,6 +1249,8 @@ if(!identity){identity='sb-'+([...crypto.getRandomValues(new Uint8Array(16))].ma
 let profile=store.get('sb-profile',{nickname:'',avatar:'🦊',gender:'boy',looking:'anyone',language:'both'});
 let friends=store.get('sb-friends',[]); // {identity,nickname,avatar,last,ts}
 let friendsOnline=new Set();
+let threads=store.get('sb-threads',{}); // peerId -> [{id,mine,text,at,read,queued,failed}]
+let activeThreadPeer=null;
 let theme=store.get('sb-theme','dark');
 let soundOn=store.get('sb-sound',true);
 let scope='bd', interests=new Set(store.get('sb-interests',[]));
@@ -1380,6 +1408,41 @@ $('continueBtn').onclick=()=>{saveProfile();show('rules')};
 
 // friends UI
 function saveFriends(){store.set('sb-friends',friends)}
+function saveThreads(){store.set('sb-threads',threads)}
+function threadOf(peer){if(!Array.isArray(threads[peer]))threads[peer]=[];return threads[peer]}
+function renderThread(){
+ const box=$('offlineThread');box.innerHTML='';
+ if(!activeThreadPeer)return;
+ threadOf(activeThreadPeer).forEach(m=>{
+  const el=document.createElement('div');
+  el.className='thread-msg '+(m.mine?'mine':'them')+(m.failed?' failed':'');
+  el.textContent=m.text;box.appendChild(el);
+  if(m.mine&&(m.queued||m.failed)){
+   const meta=document.createElement('div');meta.className='thread-meta';
+   meta.textContent=m.failed?'Not sent':'Waiting for them to come online…';
+   box.appendChild(meta)}});
+ box.scrollTop=box.scrollHeight}
+function openThread(f){
+ activeThreadPeer=f.identity;
+ const on=friendsOnline.has(f.identity);
+ $('offlineTitle').textContent='💌 '+f.nickname;
+ $('offlineSub').textContent=on?'They are online now — your message reaches them straight away.'
+  :'They are offline. Your message will be delivered when they next open WeStrangers.';
+ threadOf(f.identity).forEach(m=>{if(!m.mine)m.read=true});
+ saveThreads();renderThread();renderFriends();openSheet('offlineSheet');
+ setTimeout(()=>$('offlineText').focus(),80)}
+$('offlineSend').onclick=()=>{
+ const text=$('offlineText').value.trim();
+ if(!activeThreadPeer||!text){$('offlineText').focus();return}
+ if(!socket.connected){toast('Reconnecting… try again in a moment');return}
+ const id='fm-'+([...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+ const list=threadOf(activeThreadPeer);
+ list.push({id,mine:true,text,at:Date.now(),read:true,queued:true});
+ threads[activeThreadPeer]=list.slice(-100);saveThreads();
+ $('offlineText').value='';renderThread();
+ socket.emit('friend-message',{to:activeThreadPeer,text,id})};
+$('offlineText').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('offlineSend').click()}});
 function renderFriends(){
  $('friendsCount').textContent=friends.length;$('friendsCardCount').textContent=friends.length;
  const list=$('friendsList');list.innerHTML='';
@@ -1387,23 +1450,30 @@ function renderFriends(){
  friends.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).forEach(f=>{
   const row=document.createElement('div');row.className='friend-row';
   const on=friendsOnline.has(f.identity);
+  const unread=(threads[f.identity]||[]).filter(m=>!m.mine&&!m.read).length;
   row.innerHTML='<div style="display:flex;gap:11px;align-items:center;min-width:0"><span class="friend-ava">'+avaHTML(f.avatar)+'<span class="presence'+(on?' on':'')+'"></span></span>'+
-   '<span style="min-width:0"><b></b><br><small style="color:var(--muted)"></small></span></div>';
+   '<span style="min-width:0"><b></b>'+(unread?'<span class="unread-badge">'+unread+' new</span>':'')+'<br><small style="color:var(--muted)"></small></span></div>';
   row.querySelector('b').textContent=f.nickname;
-  row.querySelector('small').textContent=(f.country?countryLabel(f.country)+' · ':'')+(on?'Online now':(f.last||'No messages yet'));
+  row.querySelector('small').textContent=unread?('💌 '+unread+' new message'+(unread>1?'s':''))
+   :(f.country?countryLabel(f.country)+' · ':'')+(on?'Online now':(f.last||'Offline — leave a message'));
   const btn=document.createElement('button');btn.className='chat-btn';btn.textContent='Chat';btn.disabled=!on;
+  btn.title=on?'Invite to chat':'Offline right now — use Message';
   btn.onclick=()=>{socket.emit('friend-invite',{to:f.identity});toast('Invite sent to '+f.nickname+' 💌')};
+  const mb=document.createElement('button');mb.className='msg-btn';mb.textContent='💌 Message';
+  mb.title=on?'Send a message':'Leave a message for when they come online';
+  mb.onclick=()=>openThread(f);
   const rm=document.createElement('button');rm.className='remove-btn';rm.textContent='Remove';
   let sureTimer=null;
   rm.onclick=()=>{if(rm.classList.contains('sure')){clearTimeout(sureTimer);removeFriend(f)}
    else{rm.classList.add('sure');rm.textContent='Sure?';
     sureTimer=setTimeout(()=>{rm.classList.remove('sure');rm.textContent='Remove'},3500)}};
-  const acts=document.createElement('div');acts.style.cssText='display:flex;gap:7px;flex:none';
-  acts.appendChild(btn);acts.appendChild(rm);
+  const acts=document.createElement('div');acts.className='friend-acts';
+  acts.appendChild(btn);acts.appendChild(mb);acts.appendChild(rm);
   row.appendChild(acts);list.appendChild(row)});
 }
 $('friendsTopBtn').onclick=()=>{show('home');setTimeout(()=>$('friendsCard').scrollIntoView({behavior:'smooth',block:'center'}),60)};
 function removeFriend(f){friends=friends.filter(x=>x.identity!==f.identity);saveFriends();
+ delete threads[f.identity];saveThreads();
  friendsOnline.delete(f.identity);renderFriends();
  if(partner&&partner.identity===f.identity){partnerIsFriend=false;updateFriendBtn()}
  socket.emit('friend-remove',{to:f.identity});
@@ -1421,7 +1491,7 @@ const PAGES={
  help:['Help','Pick a nickname and avatar, choose who you are looking for, agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
  safety:['Safety','Never share your number, address, school or socials with a stranger. If someone crosses a line, report them from the ⋮ menu — reports are reviewed by the admin. If you ever feel unsafe, call 999.'],
  terms:['Terms','WeStrangers is for adults (18+) only. Be kind, keep it friendly, no spam, no sexual content, no harassment. Accounts that break the rules can be banned.'],
- privacy:['Privacy','No sign up. Only your country (from your timezone) is shown to your stranger — never your city or IP. Your nickname, avatar, friends and secret identity code live in your own browser. Chats are not stored on the server.']};
+ privacy:['Privacy','No sign up. Only your country (from your timezone) is shown to your stranger — never your city or IP. Your nickname, avatar, friends and secret identity code live in your own browser. Chats are not stored on the server — only a message left for an offline friend waits there until they return (7 days at most), then it is deleted.']};
 document.querySelectorAll('[data-page]').forEach(a=>a.onclick=()=>{const p=PAGES[a.dataset.page];
  $('infoTitle').textContent=p[0];$('infoBody').textContent=p[1];openSheet('infoSheet')});
 // policy pages (Respect/Terms/Privacy/Safety/Help/Feedback)
@@ -1570,7 +1640,41 @@ socket.on('friend-offer',()=>toast('Nice chat! Tap + to stay friends 💗'));
 socket.on('friend-invite',d=>{pendingInvite=d;setAva($('inviteAva'),d.profile.avatar);
  $('inviteTitle').textContent=d.profile.nickname+' wants to chat 💬';openSheet('inviteSheet');beep()});
 socket.on('invite-sent',()=>toast('Invite sent 💌'));
-socket.on('invite-offline',()=>toast('That friend is offline right now'));
+socket.on('invite-offline',()=>toast('That friend is offline right now — leave them a 💌 Message'));
+socket.on('friend-message-sent',d=>{
+ const list=threadOf(d.to);const m=list.find(x=>x.id===d.id);
+ if(m){m.queued=!!d.queued;saveThreads()}
+ if(activeThreadPeer===d.to)renderThread();
+ const fr=friends.find(x=>x.identity===d.to);
+ toast(d.queued?('Saved 💌 '+(fr?fr.nickname:'Your friend')+' will get it when they come online')
+  :'Message delivered 💌')});
+socket.on('friend-message-error',d=>{
+ Object.values(threads).forEach(list=>{const m=list.find(x=>x.id===d.id);
+  if(m){m.failed=true;m.queued=false}});
+ saveThreads();renderThread();
+ toast((d&&d.message)||'Message could not be sent')});
+socket.on('offline-messages',list=>{
+ if(!Array.isArray(list)||!list.length)return;
+ let fresh=0,fromName='';
+ list.forEach(m=>{
+  let fr=friends.find(x=>x.identity===m.from);
+  if(!fr){fr={identity:m.from,nickname:(m.profile&&m.profile.nickname)||'Friend',
+    avatar:(m.profile&&m.profile.avatar)||'🦊',country:m.country||null,last:'',ts:Date.now()};
+   friends.push(fr)}
+  if(m.profile){fr.nickname=m.profile.nickname||fr.nickname;fr.avatar=m.profile.avatar||fr.avatar}
+  if(m.country)fr.country=m.country;
+  fr.last=String(m.text||'').slice(0,40);fr.ts=m.at||Date.now();
+  const thread=threadOf(m.from);
+  if(!thread.some(x=>x.id===m.id)){
+   const viewing=activeThreadPeer===m.from&&$('offlineSheet').classList.contains('open');
+   thread.push({id:m.id,mine:false,text:m.text,at:m.at,read:viewing});
+   threads[m.from]=thread.slice(-100);fresh++;fromName=fr.nickname}});
+ saveFriends();saveThreads();
+ // stored on this device now — tell the server to delete its copy
+ socket.emit('offline-messages-ack',{ids:list.map(m=>m.id)});
+ renderFriends();if(activeThreadPeer)renderThread();
+ if(fresh&&!(activeThreadPeer&&$('offlineSheet').classList.contains('open'))){beep();
+  toast('💌 '+(fresh>1?fresh+' new messages':('New message from '+fromName)))}});
 socket.on('invite-declined',()=>toast('They could not chat right now'));
 socket.on('talk-again-ask',()=>toast('They want to talk again — tap Talk again 💬'));
 socket.on('talk-again-invite',d=>{pendingTalkAgain=d;toast(d.profile.nickname+' wants to talk again — tap Talk again')});
