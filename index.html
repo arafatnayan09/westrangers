@@ -644,7 +644,6 @@ html[data-theme="light"] .particle{opacity:.65}
       <button class="chip" data-group="language" data-val="bangla">বাংলা</button>
       <button class="chip" data-group="language" data-val="english">English</button></div>
      <button class="big-btn" id="continueBtn">Continue →</button>
-     <div style="text-align:center;margin-top:14px"><span style="color:var(--muted);font-size:13.5px;cursor:pointer;text-decoration:underline" id="demoLink">Just looking? Try the demo stranger</span></div>
     </div>
    </div>
    <div class="footer-links">
@@ -964,6 +963,7 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
+  <div class="card policy-card"><h3>20 December 2026 — Humans only</h3><p>No bot or practice chat — every chat is with a real person. The interest box now appears only when you share an interest.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — New name: WeStrangers</h3><p>Same place, same people, new name. WeStrangers it is — everything else works exactly as before.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Safety &amp; openness</h3><ul>
    <li><span class="inline-link" data-policy="protect">Protect my details</span>: block anyone sharing your number or account.</li>
@@ -1014,11 +1014,15 @@ html[data-theme="light"] .particle{opacity:.65}
    <div class="back-row"><button class="ghost-btn" data-back="home">← Back</button><h2>Admin panel</h2></div>
    <div class="card" id="adminLoginCard" style="max-width:430px">
     <div class="label">ADMIN PASSWORD</div>
-    <input type="password" id="adminPass" placeholder="Your admin password">
+    <input type="password" id="adminPass" placeholder="Your admin password" autocomplete="current-password">
     <button class="big-btn" id="adminLoginBtn">Open panel</button>
-    <p style="color:var(--muted);font-size:13px;line-height:1.6">Set your own password with the <b>ADMIN_PASSWORD</b> environment variable on Render.</p>
+    <p id="adminLoginMsg" style="color:var(--muted);font-size:13px;line-height:1.6">Password is set with the <b>ADMIN_PASSWORD</b> environment variable on Render (Environment → Add → Save, then wait for deploy).</p>
    </div>
    <div id="adminBody" style="display:none">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px">
+     <button class="ghost-btn" id="adminRefreshBtn">↻ Refresh</button>
+     <button class="ghost-btn" id="adminLogoutBtn">Log out</button>
+    </div>
     <div class="stat-grid" id="adminStats"></div>
     <div class="admin-grid" style="margin-top:16px">
      <div class="card"><b style="font-size:17px">🚩 Reports</b><div id="adminReports" style="margin-top:8px"></div></div>
@@ -1044,7 +1048,7 @@ html[data-theme="light"] .particle{opacity:.65}
      </div>
      <div class="card">
       <b style="font-size:17px">🧊 Icebreaker questions</b>
-      <p style="color:var(--muted);font-size:13px">One question per line. Shown when a chat starts.</p>
+      <p style="color:var(--muted);font-size:13px">One question per line. Shown only when both strangers share an interest.</p>
       <textarea id="adminIce"></textarea>
       <div class="label">NOTICE BANNER (empty = hidden)</div>
       <input type="text" id="adminNotice" maxlength="200" placeholder="e.g. Welcome to WeStrangers!">
@@ -1177,7 +1181,7 @@ let friendsOnline=new Set();
 let theme=store.get('sb-theme','dark');
 let soundOn=store.get('sb-sound',true);
 let scope='bd', interests=new Set(store.get('sb-interests',[]));
-let partner=null, demo=false, demoTimer=null, chatLog=[], replyTarget=null, rated=false;
+let partner=null, chatLog=[], replyTarget=null, rated=false;
 let partnerIsFriend=false, friendReqPending=null; // identity with an outgoing request awaiting reply
 let icebreakers=['Cha naki coffee?','Bristi valo lage naki rod?','Biriyani naki khichuri?'];
 const AVATARS=['🦊','🐱','🐰','🐺','🐼','🦁','🐸','🦄','🐯','🐨','🦉','🐙'];
@@ -1232,7 +1236,7 @@ function checkDraftLive(){
    if(err){apply({bad:draftBad,selfHarm:SELF_HARM.some(w=>text.toLowerCase().includes(w))});return}
    apply(r)});
  }else{
-  // offline/demo fallback: self-harm list is local; bad words are
+  // offline fallback: self-harm list is local; bad words are
   // still blocked by the server on send (draft is restored then).
   apply({bad:false,selfHarm:SELF_HARM.some(w=>text.toLowerCase().includes(w))});
  }
@@ -1281,7 +1285,7 @@ function goBack(){
  // 3) at home root: do not re-arm, next back press leaves the site normally
  if(navStack.length<=1){show('home',{fromBack:true});return}
  // 4) step to previous screen, skipping stale chat/searching entries
- if(cur==='searching'){clearTimeout(demoTimer);if(window.socket)socket.emit('cancel-find')}
+ if(cur==='searching'&&window.socket)socket.emit('cancel-find')
  navStack.pop();
  while(navStack.length>1){
    const t=navStack[navStack.length-1];
@@ -1320,7 +1324,6 @@ $('scopeBd').onclick=()=>{scope='bd';$('scopeBd').classList.add('sel');$('scopeW
 $('scopeWorld').onclick=()=>{scope='world';$('scopeWorld').classList.add('sel');$('scopeBd').classList.remove('sel')};
 $('agreeBox').onchange=e=>$('pairBtn').disabled=!e.target.checked;
 $('continueBtn').onclick=()=>{saveProfile();show('rules')};
-$('demoLink').onclick=()=>{saveProfile();startDemo()};
 
 // friends UI
 function saveFriends(){store.set('sb-friends',friends)}
@@ -1465,10 +1468,10 @@ socket.on('transparency-data',d=>{const el=$('transparencyStats');if(!el)return;
   ['Appeals',d.appeals],['Protected details',d.protectedCount],['Online now',d.online],
   ['Avg rating ⭐',d.avgRating==null?'—':d.avgRating]]
   .map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')});
-socket.on('waiting',()=>{show('searching');armDemoFallback()});
-socket.on('matched',d=>{clearTimeout(demoTimer);demo=false;partner=d.partner;beginChat(d)});
+socket.on('waiting',()=>show('searching'));
+socket.on('matched',d=>{partner=d.partner;beginChat(d)});
 socket.on('message',d=>{markSeen();receiveMsg(d);if(!document.hidden)socket.emit('seen')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&partner&&!demo)socket.emit('seen')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&partner)socket.emit('seen')});
 socket.on('message-ack',()=>{});
 socket.on('seen',markSeen);
 socket.on('typing',v=>showTyping(v));
@@ -1526,10 +1529,8 @@ $('pairBtn').onclick=()=>{saveProfile();
   if(captchaAnswer===null||v!==captchaAnswer){toast('Solve the tiny sum first 🤖');
    $('captchaInput').focus();return}captchaDone=true}
  setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)});armDemoFallback()};
-function armDemoFallback(){clearTimeout(demoTimer);
- demoTimer=setTimeout(()=>{if($('screen-searching').classList.contains('active'))startDemo()},9000)}
-$('cancelSearch').onclick=$('searchBack').onclick=()=>{clearTimeout(demoTimer);socket.emit('cancel-find');show('rules')};
+ socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)})};
+$('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
 
 // ---------- chat ----------
 function beginChat(d){
@@ -1543,9 +1544,9 @@ function beginChat(d){
  setPartnerCountry();
  $('messages').innerHTML='';chatLive=true;show('chat');
  sysPill(d.friend?'Chatting with your friend 💗':'You are now chatting with a random stranger. Say hi! 👋');
- if(d.shared&&d.shared.length)sysPill('✨ You both like: '+d.shared.join(', '));
- else if(!d.friend)sysPill('🌸 No common interests, but who knows?');
- const ice=d.icebreaker||icebreakers[Math.floor(Math.random()*icebreakers.length)];
+ const hasShared=!!(d.shared&&d.shared.length);
+ if(hasShared)sysPill('✨ You both like: '+d.shared.join(', '));
+ const ice=hasShared?(d.icebreaker||icebreakers[Math.floor(Math.random()*icebreakers.length)]):'';
  if(ice){const el=document.createElement('div');el.className='ice';
   el.innerHTML='🧊 <b>Icebreaker:</b> ';el.appendChild(document.createTextNode(ice));
   $('messages').appendChild(el)}
@@ -1621,14 +1622,12 @@ function sendMsg(){const inp=$('msgInput');const text=inp.value.trim();if(!text|
  addMsg(text,true,{id,replyTo:reply});
  replyTarget=null;updateReplyBar();
  if(!careAlreadyShown&&SELF_HARM.some(w=>text.toLowerCase().includes(w)))showCare();
- if(demo){setTimeout(markSeen,550+Math.random()*450);demoReply(text);return}
  socket.emit('message',{id,text,replyTo:reply})}
 $('sendBtn').onclick=sendMsg;
 $('msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg()});
 let typingSent=false;
 $('msgInput').addEventListener('input',()=>{
  if(!$('msgInput').value.trim())resetDraftChecks();else scheduleDraftCheck();
- if(demo)return;
  if(!typingSent){socket.emit('typing',true);typingSent=true}
  clearTimeout(sendMsg._t);sendMsg._t=setTimeout(()=>{socket.emit('typing',false);typingSent=false},1400)});
 function updateReplyBar(){const bar=$('replyBar');
@@ -1658,7 +1657,7 @@ function attachMsgGestures(el,mine,text,id){
 let reactTargetId=null,menuTarget=null;
 function openReactBar(el,id){reactTargetId=id;const bar=$('reactBar');bar.innerHTML='';
  REACTS.forEach(r=>{const b=document.createElement('button');b.textContent=r;
-  b.onclick=()=>{setReaction(id,r);if(!demo)socket.emit('reaction',{id,emoji:r});closeSheets()};bar.appendChild(b)});
+  b.onclick=()=>{setReaction(id,r);socket.emit('reaction',{id,emoji:r});closeSheets()};bar.appendChild(b)});
  const rect=el.getBoundingClientRect();bar.classList.add('open');$('scrim').classList.add('open');
  bar.style.left=Math.max(8,Math.min(rect.left,innerWidth-bar.offsetWidth-8))+'px';
  bar.style.top=Math.max(8,rect.top-bar.offsetHeight-10)+'px'}
@@ -1677,8 +1676,6 @@ $('friendReqBtn').onclick=()=>{if(!partner)return;
  if(friendReqPending===partner.identity)return;
  const p=partner;
  friendReqPending=p.identity;updateFriendBtn();
- if(demo){setTimeout(()=>{addFriend({identity:p.identity,nickname:p.nickname,avatar:p.avatar,country:p.country});
-   toast('You and '+p.nickname+' are friends now 💗')},900);toast('Friend request sent 💌');return}
  socket.emit('friend-request')};
 function showFriendSheet(name,ava,onAccept,onDecline){
  setAva($('friendSheetAva'),ava);$('friendSheetTitle').textContent=name+' wants to be friends 💗';
@@ -1691,20 +1688,18 @@ $('chatMenuBtn').onclick=e=>{const menu=$('chatMenu');menu.classList.add('open')
  $('menuSound').textContent=soundOn?'🔔 Sound: on':'🔕 Sound: off'};
 $('menuEnd').onclick=()=>{closeSheets();endChat('ended')};
 $('menuReport').onclick=()=>{closeSheets();openSheet('reportSheet')};
-$('menuBlock').onclick=()=>{closeSheets();if(demo){toast('Blocked ⛔');show('home');partner=null}else socket.emit('block')};
+$('menuBlock').onclick=()=>{closeSheets();socket.emit('block')};
 $('menuSave').onclick=()=>{closeSheets();saveChat()};
 $('menuSound').onclick=()=>{soundOn=!soundOn;store.set('sb-sound',soundOn);closeSheets();toast(soundOn?'Sound on 🔔':'Sound off 🔕')};
 $('menuTheme').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme();closeSheets()};
 REASONS.forEach(r=>{const b=document.createElement('button');b.className='ghost-btn';
  b.style.cssText='width:100%;margin:5px 0;text-align:left';b.textContent='🚩 '+r;
- b.onclick=()=>{closeSheets();if(demo)toast('Report sent. The admin will review it 🚩');
-  else socket.emit('report',{reason:r})};$('reportReasons').appendChild(b)});
+ b.onclick=()=>{closeSheets();socket.emit('report',{reason:r})};$('reportReasons').appendChild(b)});
 function saveChat(){if(!chatLog.length){toast('Nothing to save yet');return}
  const txt='WeStrangers chat — '+new Date().toLocaleString()+'\n\n'+chatLog.map(m=>m.who+': '+m.text).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
  a.download='westangers-chat.txt';a.click();URL.revokeObjectURL(a.href);toast('Chat saved 💾 Keep it private — do not post it publicly.')}
-function endChat(reason){if(demo){demo=false;chatOver(reason);return}
- socket.emit('end');chatOver(reason)}
+function endChat(reason){socket.emit('end');chatOver(reason)}
 function chatOver(reason){chatLive=false;hideTyping();friendReqPending=null;updateFriendBtn();
  $('overText').textContent=reason==='disconnected'?'Your stranger disconnected.':
   reason==='blocked'?'That stranger was blocked.':'That stranger drifted away.';
@@ -1713,12 +1708,11 @@ function chatOver(reason){chatLive=false;hideTyping();friendReqPending=null;upda
 document.querySelectorAll('#ratingStars span').forEach(s=>s.onclick=()=>{
  const n=Number(s.dataset.s);
  document.querySelectorAll('#ratingStars span').forEach(x=>x.classList.toggle('lit',Number(x.dataset.s)<=n));
- if(!rated&&!demo)socket.emit('rating',{stars:n});rated=true;toast('Thanks for rating ⭐')});
+ if(!rated)socket.emit('rating',{stars:n});rated=true;toast('Thanks for rating ⭐')});
 $('overNew').onclick=()=>{closeSheets();partner=null;$('pairBtn').click()};
 $('overHome').onclick=()=>{closeSheets();partner=null;show('home')};
 $('overSave').onclick=saveChat;
 $('overTalk').onclick=()=>{closeSheets();
- if(demo){beginChat({});sysPill('💬 Talking again with '+partner.nickname);return}
  if(pendingTalkAgain){socket.emit('talk-again-accept',{from:pendingTalkAgain.from});pendingTalkAgain=null;return}
  socket.emit('talk-again');toast('Asked to talk again — waiting for them 💬')};
 let nextArmed=false,nextArmTimer=null;
@@ -1728,39 +1722,42 @@ $('nextBtn').onclick=()=>{if(!nextArmed){nextArmed=true;
   const b=$('nextBtn');b.textContent='Sure?';b.classList.add('sure');
   clearTimeout(nextArmTimer);nextArmTimer=setTimeout(disarmNext,3500);return}
  disarmNext();
- if(demo){startDemo(true);return}
  socket.emit('next');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();setAva($('searchAva'),profile.avatar);show('searching');
- socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)});armDemoFallback()};
+ socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value)})};
 $('chatBack').onclick=()=>{if(partner)openSheet('leaveSheet');else show('home')};
-$('leaveYes').onclick=()=>{closeSheets();chatLive=false;if(!demo)socket.emit('end');demo=false;partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
-
-// ---------- demo stranger ----------
-const DEMOS=[
- {nickname:'Ren21',avatar:'🐱',lines:['hii 👋','ki khobor?','what\'s your fav anime?','ami to naruto diye shuru korechilam 😄','tumi ki koro sara din?','cha khaba naki coffee?']},
- {nickname:'Nana19',avatar:'🐰',lines:['hello!','valo acho to? 😊','ajke weather ta ki sundor na?','ami gaan shunte khub valobashi','tomar priyo gaan konta?']},
- {nickname:'Luna80',avatar:'🦄',lines:['hey stranger ✨','kotha theke bolcho?','ami boi porte valobashi','last kon boi porcho?','biriyani naki khichuri, bolo to?']}];
-let demoIdx=0,demoLine=0;
-function startDemo(again){clearTimeout(demoTimer);socket.emit('cancel-find');
- demo=true;const d=DEMOS[demoIdx++%DEMOS.length];demoLine=0;
- partner={identity:'demo-'+d.nickname,nickname:d.nickname,avatar:d.avatar,country:{code:'BD',name:'Bangladesh',flag:'🇧🇩'}};
- beginChat({scope:'bd',shared:[],icebreaker:icebreakers[Math.floor(Math.random()*icebreakers.length)]});
- sysPill('🤖 Demo mode — this is a friendly practice stranger');
- setTimeout(()=>demoSay(d.lines[demoLine++]),1100)}
-function demoSay(text){showTyping(true);
- setTimeout(()=>{hideTyping();addMsg(text,false,{});beep()},900+Math.random()*900)}
-function demoReply(){const d=DEMOS[(demoIdx-1+DEMOS.length)%DEMOS.length];
- setTimeout(()=>{demoSay(d.lines[demoLine%d.lines.length]);demoLine++},700+Math.random()*900)}
+$('leaveYes').onclick=()=>{closeSheets();chatLive=false;socket.emit('end');partner=null;partnerIsFriend=false;friendReqPending=null;updateFriendBtn();show('home')};
 
 // ---------- admin ----------
-$('adminLoginBtn').onclick=()=>socket.emit('admin-login',{password:$('adminPass').value});
+let adminBusy=false;
+$('adminLoginBtn').onclick=()=>{const pw=$('adminPass').value;
+ if(!pw){toast('Password dao age 🔐');$('adminPass').focus();return}
+ if(adminBusy)return;adminBusy=true;
+ $('adminLoginBtn').disabled=true;$('adminLoginBtn').textContent='Checking…';
+ $('adminLoginMsg').textContent='Checking password…';
+ socket.emit('admin-login',{password:pw});
+ setTimeout(()=>{if(adminBusy){adminBusy=false;$('adminLoginBtn').disabled=false;
+  $('adminLoginBtn').textContent='Open panel';
+  $('adminLoginMsg').textContent='No answer yet — server may be waking up. Wait a few seconds and try again.'}},8000)};
 $('adminPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLoginBtn').click()});
-socket.on('admin-denied',()=>toast('Wrong admin password ⛔'));
-socket.on('admin-ok',d=>{$('adminLoginCard').style.display='none';$('adminBody').style.display='block';renderAdmin(d);toast('Welcome, admin 👑')});
+socket.on('admin-denied',()=>{adminBusy=false;$('adminLoginBtn').disabled=false;
+ $('adminLoginBtn').textContent='Open panel';
+ $('adminLoginMsg').textContent='Wrong password. It must match ADMIN_PASSWORD on Render exactly.';
+ toast('Wrong admin password ⛔')});
+socket.on('admin-ok',d=>{adminBusy=false;$('adminLoginBtn').disabled=false;
+ $('adminLoginBtn').textContent='Open panel';$('adminPass').value='';
+ $('adminLoginCard').style.display='none';$('adminBody').style.display='block';renderAdmin(d);toast('Welcome, admin 👑')});
 socket.on('admin-data',renderAdmin);
+$('adminRefreshBtn').onclick=()=>socket.emit('admin-action',{type:'refresh'});
+$('adminLogoutBtn').onclick=()=>{socket.emit('admin-logout');
+ $('adminBody').style.display='none';$('adminLoginCard').style.display='block';
+ $('adminPass').value='';toast('Logged out 👋')};
 function renderAdmin(d){
- const s=d.stats,avg=s.ratings?(s.ratingSum/s.ratings).toFixed(1):'—';
- $('adminStats').innerHTML=[['Online now',s.online],['Waiting',s.waiting],['Active chats',s.activeChats],
-  ['Total chats',s.chats],['Messages',s.messages],['Avg rating ⭐',avg]]
+ d=d||{};d.reports=d.reports||[];d.bans=d.bans||[];d.feedback=d.feedback||[];
+ d.bannedWords=d.bannedWords||[];d.icebreakers=d.icebreakers||[];
+ const s=d.stats||{},avg=s.ratings?(s.ratingSum/s.ratings).toFixed(1):'—';
+ $('adminStats').innerHTML=[['Online now',s.online||0],['Waiting',s.waiting||0],['Active chats',s.activeChats||0],
+  ['Total chats',s.chats||0],['Messages',s.messages||0],['Avg rating ⭐',avg],
+  ['Reports',d.reports.length],['Feedback',d.feedback.length],['Banned IDs',d.bans.length]]
   .map(x=>'<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
  const rep=$('adminReports');rep.innerHTML=d.reports.length?'':'<p style="color:var(--muted)">No reports. All quiet 🌸</p>';
  d.reports.forEach(r=>{const el=document.createElement('div');el.className='admin-item';

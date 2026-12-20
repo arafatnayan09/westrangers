@@ -243,7 +243,7 @@ function startPair(sockA, sockB, extra) {
   pairOf.set(sockA.id, pid); pairOf.set(sockB.id, pid);
   store.stats.chats++; save();
   const shared = (extra && extra.shared) || [];
-  const ice = store.icebreakers.length ? store.icebreakers[Math.floor(Math.random() * store.icebreakers.length)] : '';
+  const ice = (shared.length && store.icebreakers.length) ? store.icebreakers[Math.floor(Math.random() * store.icebreakers.length)] : '';
   [[sockA, sockB], [sockB, sockA]].forEach(([me, other]) => {
     me.data.lastPartner = other.data.identity;
     me.emit('matched', {
@@ -599,9 +599,10 @@ io.on('connection', (socket) => {
       socket.emit('admin-ok', adminData());
     } else socket.emit('admin-denied');
   });
+  socket.on('admin-logout', () => { socket.data.isAdmin = false; });
   socket.on('admin-action', (data) => {
     if (!socket.data.isAdmin || !data) return;
-    const t = data.type;
+    const t = data.type; // 'refresh' = no change, just re-send admin-data below
     if (t === 'ban' && data.identity) {
       makeBan(data.identity, String(data.reason || 'Banned by admin'), false);
       kickIdentity(data.identity, 'You have been banned from WeStrangers.');
