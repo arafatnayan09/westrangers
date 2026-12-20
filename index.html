@@ -685,12 +685,8 @@ html[data-theme="light"] .particle{opacity:.65}
      <div class="label">YOUR VIBE</div>
      <div class="chip-row"><span class="row-label">I AM</span>
       <button class="chip" data-group="gender" data-val="boy">👦 Boy</button>
-      <button class="chip" data-group="gender" data-val="girl">👧 Girl</button>
-      <button class="chip" data-group="gender" data-val="other">🌈 Other</button></div>
-     <div class="chip-row"><span class="row-label">LOOKING FOR</span>
-      <button class="chip" data-group="looking" data-val="anyone">Anyone</button>
-      <button class="chip" data-group="looking" data-val="boy">Boy</button>
-      <button class="chip" data-group="looking" data-val="girl">Girl</button></div>
+      <button class="chip" data-group="gender" data-val="girl">👧 Girl</button></div>
+     <div style="color:var(--muted);font-size:12.5px;line-height:1.45;margin:2px 0 4px">💬 Boy matches with girl and girl matches with boy first — if the opposite is not available after a few seconds, whoever is available can match.</div>
      <div class="chip-row"><span class="row-label">LANGUAGE</span>
       <button class="chip" data-group="language" data-val="both">Both</button>
       <button class="chip" data-group="language" data-val="bangla">বাংলা</button>
@@ -903,7 +899,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <section class="screen" id="screen-help"><div class="scroll">
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Help</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 Help centre</div><h2>How WeStrangers<br><span class="grad-text">works</span></h2></div>
-  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. We match by scope, language and shared interests where we can.</p></div>
+  <div class="card policy-card"><h3>Start a chat</h3><p>Pick a nickname and avatar, choose your vibe, agree to the house rules, and tap <b>Pair me up</b>. Boy matches with girl and girl matches with boy first (based on your <b>I AM</b> choice); if the opposite is not available after a few seconds, whoever is available can match. We also match by scope, language and shared interests where we can.</p></div>
   <div class="card policy-card"><h3>In chat</h3><ul>
    <li><b>Swipe</b> a message to reply — partner's message left→right, yours right→left.</li>
    <li><b>Hold or tap</b> a message to react. On desktop, hover for the ⋮ beside it.</li>
@@ -1016,6 +1012,8 @@ html[data-theme="light"] .particle{opacity:.65}
   <div class="back-row"><button class="ghost-btn policy-back">← Back</button><h2>Updates</h2></div>
   <div class="card policy-hero"><div class="policy-kicker">🌸 What's new</div>
    <h2>WeStrangers<br><span class="grad-text">keeps growing</span></h2></div>
+  <div class="card policy-card"><h3>20 December 2026 — Opposite-gender matching</h3><p>Matching now tries boy–girl / girl–boy first, based on your I AM choice. If the opposite is not available after a few seconds, whoever is available can match — so nobody waits forever.</p></div>
+  <div class="card policy-card"><h3>20 December 2026 — Extra safety</h3><p>Talk-again and friend invites now need a real invite, reports need corroboration before a strike, forms are rate-limited, and old safety records are automatically deleted.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Safer &amp; faster</h3><p>Your public ID and secret code are now separate, so nobody can pretend to be you. WeStrangers can be installed like an app, notifications can tell you when a friend comes online or messages you, waiting matches gradually widen, and reports include the last few messages for fair review.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Offline friend messages</h3><p>Friend offline? Tap 💌 Message beside their name — your message waits safely and reaches them when they next open WeStrangers. Unread messages show as a badge in your friends list.</p></div>
   <div class="card policy-card"><h3>20 December 2026 — Humans only</h3><p>No bot or practice chat — every chat is with a real person. The interest box now appears only when you share an interest.</p></div>
@@ -1259,7 +1257,9 @@ if(!identitySecret){identitySecret=[...crypto.getRandomValues(new Uint8Array(24)
 function deviceSignal(){try{return [navigator.userAgent,screen.width+'x'+screen.height,
  Intl.DateTimeFormat().resolvedOptions().timeZone||'',navigator.language||''].join('|')}catch(e){return ''}}
 function backupCode(){return identity+'.'+identitySecret}
-let profile=store.get('sb-profile',{nickname:'',avatar:'🦊',gender:'boy',looking:'anyone',language:'both'});
+let profile=store.get('sb-profile',{nickname:'',avatar:'🦊',gender:'boy',language:'both'});
+delete profile.looking; // opposite-gender preference is automatic from I AM
+if(!['boy','girl'].includes(profile.gender))profile.gender='boy'; // only Boy/Girl now
 let friends=store.get('sb-friends',[]); // {identity,nickname,avatar,last,ts}
 let friendsOnline=new Set();
 let threads=store.get('sb-threads',{}); // peerId -> [{id,mine,text,at,read,queued,failed}]
@@ -1272,7 +1272,7 @@ let partnerIsFriend=false, friendReqPending=null; // identity with an outgoing r
 let icebreakers=['Cha naki coffee?','Bristi valo lage naki rod?','Biriyani naki khichuri?'];
 const AVATARS=['🦊','🐱','🐰','🐺','🐼','🦁','🐸','🦄','🐯','🐨','🦉','🐙'];
 const CAT_SVG='<svg class="cat-ava" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 22 18 8l12 8z" fill="#9aa3ad"/><path d="M50 22 46 8 34 16z" fill="#9aa3ad"/><path d="M17 19l2-7 7 5z" fill="#f9a8d4"/><path d="M47 19l-2-7-7 5z" fill="#f9a8d4"/><circle cx="32" cy="36" r="21" fill="#aeb6bf"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#d7dce1"/><circle cx="24" cy="34" r="2.6" fill="#1f2937"/><circle cx="40" cy="34" r="2.6" fill="#1f2937"/><path d="M29 41h6l-3 3.4z" fill="#14b8a6"/><path d="M32 44.4c0 2.4-3.4 2.8-5 .8M32 44.4c0 2.4 3.4 2.8 5 .8" stroke="#4b5563" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8 38h11M10 44l10-2M56 38H45M54 44l-10-2" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round"/></svg>';
-function avaHTML(a){return a==='🐱'?CAT_SVG:(a||'🦊')}
+function avaHTML(a){if(!AVATARS.includes(a))a='🦊';return a==='🐱'?CAT_SVG:a}
 function setAva(el,a){if(el)el.innerHTML=avaHTML(a)}
 
 const INTERESTS=['Anime','Music','Cricket','Gaming','Movies','Study','Memes','Travel','Books','Football','Cooking','Art'];
@@ -1505,7 +1505,7 @@ $('restoreBtn').onclick=()=>{const v=$('restoreInput').value.trim();
 // info pages
 const PAGES={
  about:['About WeStrangers','WeStrangers pairs you with one anonymous stranger for a fleeting conversation. No sign up, no names, no faces — just words. Friends you make stay tied to a secret code in your browser.'],
- help:['Help','Pick a nickname and avatar, choose who you are looking for, agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
+ help:['Help','Pick a nickname and avatar, choose I AM — Boy or Girl (we try boy–girl / girl–boy first, then whoever is available), agree to the house rules, and tap Pair me up. In chat: swipe a message to reply, hold or tap it to react, tap + to send a friend request, and use ⋮ for report, block and save.'],
  safety:['Safety','Never share your number, address, school or socials with a stranger. If someone crosses a line, report them from the ⋮ menu — reports are reviewed by the admin. If you ever feel unsafe, call 999.'],
  terms:['Terms','WeStrangers is for adults (18+) only. Be kind, keep it friendly, no spam, no sexual content, no harassment. Accounts that break the rules can be banned.'],
  privacy:['Privacy','No sign up. Only your country (from your timezone) is shown to your stranger — never your city or IP. Your nickname, avatar, friends and secret identity code live in your own browser. Chats are not stored on the server — only a message left for an offline friend waits there until they return (7 days at most), then it is deleted.']};
@@ -1749,14 +1749,13 @@ function addFriend(d){const ex=friends.find(f=>f.identity===d.identity);
 
 // ---------- matching flow ----------
 let captchaAnswer=null,captchaDone=false;
-function setCaptcha(c){if(!c)return;captchaAnswer=c.a+c.b;
- $('captchaQ').textContent=c.a+' + '+c.b+' =';$('captchaInput').value=''}
+function setCaptcha(c){if(!c)return;captchaAnswer=null;
+ $('captchaQ').textContent=c.q||'… + … =';$('captchaInput').value=''}
 socket.on('captcha',c=>{captchaDone=false;setCaptcha(c);show('rules');
  toast('Quick human check first 🤖')});
 $('pairBtn').onclick=()=>{saveProfile();
- if(!captchaDone){const v=Number($('captchaInput').value);
-  if(captchaAnswer===null||v!==captchaAnswer){toast('Solve the tiny sum first 🤖');
-   $('captchaInput').focus();return}captchaDone=true}
+ if(!captchaDone){const v=$('captchaInput').value.trim();
+  if(!v){toast('Solve the tiny sum first 🤖');$('captchaInput').focus();return}}
  setAva($('searchAva'),profile.avatar);show('searching');
  socket.emit('find',{scope,interests:[...interests],profile,captcha:Number($('captchaInput').value),turnstile:turnstileToken})};
 $('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
@@ -1948,7 +1947,7 @@ $('overNew').onclick=()=>{closeSheets();partner=null;$('pairBtn').click()};
 $('overHome').onclick=()=>{closeSheets();partner=null;show('home')};
 $('overSave').onclick=saveChat;
 $('overTalk').onclick=()=>{closeSheets();
- if(pendingTalkAgain){socket.emit('talk-again-accept',{from:pendingTalkAgain.from});pendingTalkAgain=null;return}
+ if(pendingTalkAgain){socket.emit('talk-again-accept',{inviteId:pendingTalkAgain.inviteId});pendingTalkAgain=null;return}
  socket.emit('talk-again');toast('Asked to talk again — waiting for them 💬')};
 let nextArmed=false,nextArmTimer=null;
 function disarmNext(){nextArmed=false;clearTimeout(nextArmTimer);

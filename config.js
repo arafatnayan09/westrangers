@@ -7,7 +7,7 @@ module.exports = {
   // Admin panel password. IMPORTANT: set ADMIN_PASSWORD in Render
   // Environment settings to your own secret password. Until you do,
   // the default below is used — change it before sharing the site.
-  adminPassword: process.env.ADMIN_PASSWORD || 'change-me',
+  adminPassword: process.env.ADMIN_PASSWORD || '', // fail-closed: no default password
 
   // Optional public support email shown on policy/feedback pages.
   // Leave unset to show 'Support email coming soon' + feedback form.
@@ -32,4 +32,7 @@ module.exports = {
   // enable; without them the built-in human check is used.
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
   turnstileSecret: process.env.TURNSTILE_SECRET_KEY || '',
+  // Only trust X-Forwarded-For behind a known proxy (Render sets RENDER=true).
+  trustProxy: process.env.TRUST_PROXY==='1' || process.env.RENDER==='true',
+  allowedOrigins: (process.env.ALLOWED_ORIGINS||'https://westrangers.onrender.com').split(',').map(x=>x.trim()).filter(Boolean),
 };
