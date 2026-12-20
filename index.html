@@ -219,6 +219,9 @@ html[data-theme="light"] .seen.sent{color:var(--faint)}
 .typing-bubble i:nth-child(2){animation-delay:.18s}.typing-bubble i:nth-child(3){animation-delay:.36s}
 @keyframes ty{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
 .safety{align-self:center;font-size:12px;color:var(--faint);background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:7px 13px;max-width:92%;text-align:center}
+.late-night{align-self:center;max-width:92%;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);border-radius:15px;padding:10px 36px 10px 14px;text-align:center;font-size:13px;line-height:1.45;position:relative;animation:popIn .35s}
+.late-night b{color:#f59e0b}html[data-theme="light"] .late-night b{color:#b45309}
+.late-night .ln-close{position:absolute;top:5px;right:7px;border:0;background:transparent;color:var(--faint);font-size:16px;line-height:1;cursor:pointer;padding:4px}
 #replyBar{display:none;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);background:var(--card2);font-size:13.5px;flex:none}
 #replyBar .txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .composer{display:flex;gap:7px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);flex:none;background:var(--card2)}
@@ -396,7 +399,13 @@ html[data-theme="light"] .online-mini{backdrop-filter:blur(14px) saturate(160%);
 #screen-respect .scroll,#screen-terms .scroll,#screen-privacy .scroll,#screen-feedback .scroll,#screen-safety .scroll,#screen-help .scroll,#screen-protect .scroll,#screen-appeal .scroll,#screen-walkthrough .scroll,#screen-transparency .scroll,#screen-updates .scroll,#screen-faq .scroll,#screen-fakes .scroll{max-width:780px;margin:0 auto;width:100%}
 .email-btn{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(135deg,rgba(20,184,166,.18),rgba(6,182,212,.16));border:1px solid rgba(20,184,166,.45);color:var(--text);border-radius:999px;padding:10px 18px;font-weight:900;text-decoration:none;margin:6px 6px 0 0}
 .step{display:flex;gap:14px;align-items:flex-start}.step-n{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#14b8a6,#06b6d4);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
-#sponsorCard{display:none;margin-top:14px;text-align:left}#sponsorCard .tag2{font-size:10px;letter-spacing:.18em;font-weight:900;color:var(--pink2)}
+.sponsor-card{display:none;margin-top:14px;text-align:left}.sponsor-card .tag2{font-size:12px;font-weight:800;color:var(--muted)}
+.sponsor-inner{display:flex;gap:14px;align-items:center}.sponsor-img{width:72px;height:72px;flex:none;object-fit:cover;border-radius:16px;background:var(--card2)}
+.sponsor-body{min-width:0;flex:1}.sponsor-title{display:block;font-size:17px;line-height:1.35;margin:3px 0 2px;overflow-wrap:anywhere}
+.sponsor-text{color:var(--muted);line-height:1.55;overflow-wrap:anywhere}.sponsor-card .email-btn{padding:7px 14px;margin-top:8px;font-size:13.5px}
+#sponsorOverCard{margin-top:14px;background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:14px}
+@media(max-width:420px){.sponsor-img{width:60px;height:60px;border-radius:14px}.sponsor-inner{gap:11px}}
+#adminSponsorPreview{display:none;width:72px;height:72px;object-fit:cover;border-radius:16px;margin-top:10px;background:var(--card2)}
 details.faq{padding:16px 20px;margin-bottom:12px}details.faq summary{font-weight:900;cursor:pointer;font-size:16px}details.faq p{color:var(--muted);line-height:1.7}
 .policy-kicker{letter-spacing:.22em;font-size:11px;font-weight:900;color:var(--pink2);text-transform:uppercase}
 .policy-hero{padding:26px 24px;margin-bottom:14px}
@@ -605,6 +614,12 @@ html[data-theme="light"] .particle{opacity:.65}
 .chat-watermark{transform:translate(-50%,-50%)!important}
 .logo:hover,.logo:active,.logo:hover .logo-mark,.logo:active .logo-mark{transform:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){.particle,.blob,body{animation:none!important}.particle{display:none}}
+.conn-banner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-80px);z-index:90;background:#7f1d1d;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 18px;font-weight:800;font-size:14px;box-shadow:0 14px 36px rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:transform .3s var(--ease-out),opacity .25s,visibility 0s linear .3s;max-width:calc(100vw - 24px);text-align:center;pointer-events:none}
+.conn-banner.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;transition:transform .3s var(--ease-out),opacity .25s}
+.conn-banner.ok{background:#065f46}
+.conn-spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:connSpin .7s linear infinite}
+@keyframes connSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.conn-spin{animation:none}}
 </style>
 </head>
 <body>
@@ -633,7 +648,7 @@ html[data-theme="light"] .particle{opacity:.65}
       <div class="feat"><b>🎯 Same interests</b><div>Find your people</div></div>
       <div class="feat"><b>💗 Make friends</b><div>Requests &amp; saved chats</div></div>
      </div>
-     <div class="card" id="sponsorCard"><span class="tag2">SPONSORED</span><b id="sponsorTitle" style="display:block;font-size:17px;margin:6px 0"></b><div id="sponsorText" style="color:var(--muted);line-height:1.6"></div><a id="sponsorLink" class="email-btn" target="_blank" rel="noopener noreferrer" style="display:none">Learn more →</a></div>
+     <div class="card sponsor-card" id="sponsorCard"><div class="sponsor-inner"><img class="sponsor-img" id="sponsorImg" alt="" style="display:none"><div class="sponsor-body"><span class="tag2">Sponsored</span><b class="sponsor-title" id="sponsorTitle"></b><div class="sponsor-text" id="sponsorText"></div><a id="sponsorLink" class="email-btn" target="_blank" rel="noopener noreferrer" style="display:none">Learn more</a></div></div></div>
      <div class="card" id="friendsCard">
       <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">💗 Friends (<span id="friendsCardCount">0</span>)</b><span style="color:var(--pink2);font-size:13px;font-weight:800;cursor:pointer" id="backupLink">Backup code</span></div>
       <div id="friendsList"></div>
@@ -812,7 +827,7 @@ html[data-theme="light"] .particle{opacity:.65}
    <span class="report-email"></span></div>
   <div class="card policy-card"><h3>7. Saved chats</h3><p>You can save a chat to your own device. Keep it private — do not post a stranger's messages publicly to shame, expose or threaten them. People who do may be banned.</p></div>
   <div class="card policy-card"><h3>8. No guarantees &amp; sponsor cards</h3><p>WeStrangers is free and provided “as is”. It may be slow, unavailable or changed at any time. As far as the law allows, we are not responsible for what other users say or do.</p>
-   <p>To help pay for the site we may one day show a small card marked <b>“Sponsored”</b> on the home page. Sponsors never see your chats, get nothing about you, and their cards never track you. A sponsor card is not a promise from us about their product.</p></div>
+   <p>To help pay for the site we may one day show a small card marked <b>“Sponsored”</b> on the home page and after a chat ends. Sponsors never see your chats, get nothing about you, and their cards never track you. A sponsor card is not a promise from us about their product.</p></div>
   <div class="card policy-card"><h3>9. Changes, law &amp; contact</h3><p>We may update these terms; the date at the top shows the latest version, and new features are listed on the <span class="inline-link" data-policy="updates">Updates</span> page. These terms are governed by the laws of Bangladesh.</p>
    <p>Each address has its own job, so your message reaches the right place:</p>
    <span class="contact-email"></span><span class="report-email"></span><span class="support-email"></span>
@@ -1047,11 +1062,14 @@ html[data-theme="light"] .particle{opacity:.65}
      <div class="card"><b style="font-size:17px">🚩 Help-centre reports</b><div id="adminHelpReports" style="margin-top:8px"></div></div>
      <div class="card"><b style="font-size:17px">🚨 Danger alerts</b><div id="adminDanger" style="margin-top:8px"></div></div>
      <div class="card"><b style="font-size:17px">📣 Sponsor card</b>
-      <p style="color:var(--muted);font-size:13px">Future sponsor slot on the home page. Always marked “Sponsored”, never tracks anyone.</p>
+      <p style="color:var(--muted);font-size:13px">Sponsor slot on the home page and after a chat ends. Always marked “Sponsored”, never tracks anyone. Image is optional — leave it empty for a text-only card.</p>
       <label class="agree"><input type="checkbox" id="adminSponsorOn"><span>Show sponsor card</span></label>
       <div class="label">TITLE</div><input type="text" id="adminSponsorTitle" maxlength="80">
       <div class="label">TEXT</div><input type="text" id="adminSponsorText" maxlength="200">
+      <div class="label">IMAGE URL (optional, https://…)</div><input type="url" id="adminSponsorImage" maxlength="500" placeholder="https://example.com/image.jpg">
+      <img id="adminSponsorPreview" alt="Sponsor image preview">
       <div class="label">LINK (https://…)</div><input type="text" id="adminSponsorUrl" maxlength="300">
+      <div class="label">BUTTON TEXT (optional)</div><input type="text" id="adminSponsorButton" maxlength="30" placeholder="Learn more">
      </div>
      <div class="card">
       <b style="font-size:17px">🚫 Banned words</b>
@@ -1105,6 +1123,7 @@ html[data-theme="light"] .particle{opacity:.65}
  <button class="big-btn" id="overNew" style="margin-top:0">New chat</button></div>
  <div class="row"><button class="ghost-btn" id="overSave">Save chat</button>
  <button class="ghost-btn" id="overHome">Home</button></div>
+ <div class="sponsor-card" id="sponsorOverCard"><div class="sponsor-inner"><img class="sponsor-img" id="sponsorOverImg" alt="" style="display:none"><div class="sponsor-body"><span class="tag2">Sponsored</span><b class="sponsor-title" id="sponsorOverTitle"></b><div class="sponsor-text" id="sponsorOverText"></div><a id="sponsorOverLink" class="email-btn" target="_blank" rel="noopener noreferrer" style="display:none">Learn more</a></div></div></div>
 </div>
 
 <!-- report -->
@@ -1179,6 +1198,7 @@ html[data-theme="light"] .particle{opacity:.65}
 </div>
 <div class="react-bar" id="reactBar"></div>
 <div class="toast" id="toast"></div>
+<div class="conn-banner" id="connBanner" role="status" aria-live="polite"></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -1441,7 +1461,20 @@ $('fbSend').onclick=()=>{const msg=$('fbMessage').value.trim();
 // ---------- socket ----------
 const socket=io();
 window.socket=socket;
+let everConnected=false,connDown=false;
+function connBanner(html,ok){const b=$('connBanner');b.innerHTML=html;b.classList.toggle('ok',!!ok);b.classList.add('show')}
+function connHide(){const b=$('connBanner');b.classList.remove('show','ok')}
+function connLost(){if(connDown)return;connDown=true;
+ connBanner('<span class="conn-spin"></span>Connection lost — reconnecting…')}
+socket.on('disconnect',connLost);
+socket.on('connect_error',connLost);
+socket.io.on('reconnect_attempt',()=>{if(connDown)connBanner('<span class="conn-spin"></span>Reconnecting…')});
+window.addEventListener('offline',connLost);
+window.addEventListener('online',()=>{if(connDown)connBanner('<span class="conn-spin"></span>Reconnecting…')});
 socket.on('connect',()=>{saveProfile();
+ if(everConnected&&connDown){connDown=false;connBanner('✅ Back online',true);
+  setTimeout(connHide,2200);toast('Back online ✅')}
+ everConnected=true;
  socket.emit('hello',{identity,profile,friends:friends.map(f=>f.identity),
   hint:{tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||''),lang:navigator.language||''}})});
 socket.on('hello-ok',d=>{$('onlineCount').textContent=d.online;$('onlineCountChat').textContent=d.online;
@@ -1449,17 +1482,29 @@ socket.on('hello-ok',d=>{$('onlineCount').textContent=d.online;$('onlineCountCha
 socket.on('online',n=>{$('onlineCount').textContent=n;$('onlineCountChat').textContent=n});
 socket.on('settings',applySettings);
 socket.on('feedback-done',()=>{$('fbMessage').value='';$('fbContact').value='';$('fbSend').disabled=false;$('fbSend').textContent='Send feedback 💌';toast('Thank you! Feedback sent 💌')});
+function renderSponsor(sp){
+ const show=!!(sp&&sp.enabled&&(sp.title||sp.text||sp.image));
+ [['sponsorCard','sponsorImg','sponsorTitle','sponsorText','sponsorLink'],
+  ['sponsorOverCard','sponsorOverImg','sponsorOverTitle','sponsorOverText','sponsorOverLink']].forEach(([cardId,imgId,titleId,textId,linkId])=>{
+  const card=$(cardId);if(!card)return;
+  if(!show){card.style.display='none';return}
+  card.style.display='block';
+  $(titleId).textContent=sp.title||'';$(textId).textContent=sp.text||'';
+  const img=$(imgId);
+  if(sp.image&&/^https:\/\//.test(sp.image)){img.alt=sp.title||'Sponsored';img.onerror=()=>{img.style.display='none'};img.src=sp.image;img.style.display='block'}
+  else{img.removeAttribute('src');img.style.display='none'}
+  const link=$(linkId);
+  if(sp.url&&/^https:\/\//.test(sp.url)){link.href=sp.url;link.textContent=sp.button||'Learn more';link.style.display='inline-flex'}
+  else link.style.display='none';
+ });
+}
 function applySettings(d){if(!d)return;
  if(d.icebreakers&&d.icebreakers.length)icebreakers=d.icebreakers;
  if(typeof d.supportEmail==='string')supportEmail=d.supportEmail;
  if(typeof d.reportEmail==='string')reportEmail=d.reportEmail;
  if(typeof d.contactEmail==='string')contactEmail=d.contactEmail;
  renderSupportEmail();
- if(d.sponsor){const sc=$('sponsorCard');
-  if(d.sponsor.enabled&&(d.sponsor.title||d.sponsor.text)){sc.style.display='block';
-   $('sponsorTitle').textContent=d.sponsor.title||'';$('sponsorText').textContent=d.sponsor.text||'';
-   const sl=$('sponsorLink');if(d.sponsor.url){sl.href=d.sponsor.url;sl.style.display='inline-flex'}else sl.style.display='none'}
-  else sc.style.display='none'}
+ if(d.sponsor)renderSponsor(d.sponsor);
  const n=$('notice');if(d.notice){n.textContent='📣 '+d.notice;n.style.display='block'}else n.style.display='none'}
 socket.on('friend-presence',d=>{if(d.online)friendsOnline.add(d.identity);else friendsOnline.delete(d.identity);
  const fr=friends.find(x=>x.identity===d.identity);
@@ -1504,7 +1549,7 @@ socket.on('message-blocked',d=>{removeLastMine();
 socket.on('rate-limited',()=>toast('Slow down a little 🐢'));
 socket.on('selfharm-popup',()=>{ // dedupe vs typing/on-send popup
  if(Date.now()-careLastShownAt<10000)return;showCare()});
-socket.on('partner-left',d=>{if(partner)chatOver(d.reason)});
+socket.on('partner-left',d=>{if(partner){if(d.reason==='disconnected')toast('Your stranger disconnected 📴');chatOver(d.reason)}});
 socket.on('friend-request',d=>{showFriendSheet(d.profile.nickname,d.profile.avatar,()=>{
  socket.emit('friend-response',{accept:true})},()=>socket.emit('friend-response',{accept:false}))});
 socket.on('friend-request-sent',()=>{if(partner)friendReqPending=partner.identity;updateFriendBtn();toast('Friend request sent 💌')});
@@ -1555,6 +1600,11 @@ $('pairBtn').onclick=()=>{saveProfile();
 $('cancelSearch').onclick=$('searchBack').onclick=()=>{socket.emit('cancel-find');show('rules')};
 
 // ---------- chat ----------
+function maybeLateNightTip(){const h=new Date().getHours();if(h>=8)return; /* 12am-8am local */
+ const el=document.createElement('div');el.className='late-night';
+ el.innerHTML='🌙 <b>Late-night tip:</b> Stay safe tonight — don\'t share your phone number or home address, and don\'t agree to meet anyone in person. Keep the chat here.';
+ const x=document.createElement('button');x.className='ln-close';x.textContent='×';x.title='Dismiss';x.setAttribute('aria-label','Dismiss late-night tip');
+ x.onclick=()=>el.remove();el.appendChild(x);$('messages').appendChild(el)}
 function beginChat(d){
  if(typeof disarmNext==='function')disarmNext();
  resetDraftChecks();
@@ -1566,6 +1616,7 @@ function beginChat(d){
  setPartnerCountry();
  $('messages').innerHTML='';chatLive=true;show('chat');
  sysPill(d.friend?'Chatting with your friend 💗':'You are now chatting with a random stranger. Say hi! 👋');
+ maybeLateNightTip();
  const hasShared=!!(d.shared&&d.shared.length);
  if(hasShared)sysPill('✨ You both like: '+d.shared.join(', '));
  const ice=hasShared?(d.icebreaker||icebreakers[Math.floor(Math.random()*icebreakers.length)]):'';
@@ -1824,17 +1875,23 @@ function renderAdmin(d){
   r=>'🚨 <b>'+escapeHtml(r.name||'stranger')+'</b>: '+escapeHtml(r.text)+'<br><small style="color:var(--muted)">'+new Date(r.at).toLocaleString()+'</small>','clear-danger');
  if(d.sponsor){$('adminSponsorOn').checked=!!d.sponsor.enabled;
   $('adminSponsorTitle').value=d.sponsor.title||'';$('adminSponsorText').value=d.sponsor.text||'';
-  $('adminSponsorUrl').value=d.sponsor.url||''}
+  $('adminSponsorUrl').value=d.sponsor.url||'';$('adminSponsorImage').value=d.sponsor.image||'';
+  $('adminSponsorButton').value=d.sponsor.button||'';updateSponsorPreview()}
  $('adminBanned').value=d.bannedWords.join('\n');
  $('adminIce').value=d.icebreakers.join('\n');
  $('adminNotice').value=d.notice||'';
  $('adminThreshold').value=d.autoBanThreshold;
 }
+function updateSponsorPreview(){const img=$('adminSponsorPreview'),v=$('adminSponsorImage').value.trim();
+ if(/^https:\/\//.test(v)){img.onerror=()=>{img.style.display='none'};img.src=v;img.style.display='block'}
+ else{img.removeAttribute('src');img.style.display='none'}}
+$('adminSponsorImage').addEventListener('input',updateSponsorPreview);
 $('adminSaveBtn').onclick=()=>{socket.emit('admin-action',{type:'save-settings',
  bannedWords:$('adminBanned').value.split('\n'),icebreakers:$('adminIce').value.split('\n'),
  notice:$('adminNotice').value,autoBanThreshold:Number($('adminThreshold').value)||0,
  sponsor:{enabled:$('adminSponsorOn').checked,title:$('adminSponsorTitle').value,
-  text:$('adminSponsorText').value,url:$('adminSponsorUrl').value}});
+  text:$('adminSponsorText').value,url:$('adminSponsorUrl').value,
+  image:$('adminSponsorImage').value.trim(),button:$('adminSponsorButton').value.trim()}});
  toast('Settings saved ✓')};
 
 

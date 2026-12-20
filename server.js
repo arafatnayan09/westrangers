@@ -51,7 +51,7 @@ let store = {
   protectedDetails: [], appeals: [], helpReports: [], dangerAlerts: [], warnings: {},
   bannedWords: [...DEFAULT_BANNED], icebreakers: [...DEFAULT_ICEBREAKERS],
   notice: '', autoBanThreshold: 5,
-  sponsor: { enabled: false, title: '', text: '', url: '' },
+  sponsor: { enabled: false, title: '', text: '', url: '', image: '', button: '' },
   stats: { chats: 0, messages: 0, ratings: 0, ratingSum: 0, blocked: 0, bans: 0, appeals: 0 },
 };
 try {
@@ -630,7 +630,9 @@ io.on('connection', (socket) => {
       if (data.sponsor && typeof data.sponsor === 'object') store.sponsor = {
         enabled: !!data.sponsor.enabled, title: String(data.sponsor.title||'').slice(0,80),
         text: String(data.sponsor.text||'').slice(0,200),
-        url: /^https:\/\//.test(String(data.sponsor.url||'')) ? String(data.sponsor.url).slice(0,300) : '' };
+        url: /^https:\/\//.test(String(data.sponsor.url||'')) ? String(data.sponsor.url).slice(0,300) : '',
+        image: /^https:\/\//.test(String(data.sponsor.image||'')) ? String(data.sponsor.image).slice(0,500) : '',
+        button: String(data.sponsor.button||'').slice(0,30) };
       save(); io.emit('settings', publicSettings());
     }
     socket.emit('admin-data', adminData());
