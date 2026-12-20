@@ -9,6 +9,12 @@ module.exports = {
   // the default below is used — change it before sharing the site.
   adminPassword: process.env.ADMIN_PASSWORD || 'change-me',
 
+  // Optional public support email shown on policy/feedback pages.
+  // Leave unset to show 'Support email coming soon' + feedback form.
+  supportEmail: process.env.SUPPORT_EMAIL || '',
+  reportEmail: process.env.REPORT_EMAIL || process.env.SUPPORT_EMAIL || '',
+  contactEmail: process.env.CONTACT_EMAIL || process.env.SUPPORT_EMAIL || '',
+
   maxMessageLength: Number(process.env.MAX_MESSAGE_LENGTH || 500),
   rateMinGapMs: Number(process.env.RATE_MIN_GAP_MS || 350),
   rateBurst: Number(process.env.RATE_BURST || 8),

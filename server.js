@@ -14,6 +14,7 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes'].forEach(r=>app.get(r,(req,res)=>res.sendFile(path.join(__dirname,'index.html'))));
 app.get('/health', (req, res) => res.json({ ok: true, online: io.engine.clientsCount }));
 
 const DATA_FILE = path.join(__dirname, 'data.json');
@@ -25,10 +26,12 @@ const DEFAULT_ICEBREAKERS = [
   'Dhaka r jam e shobcheye biroktikor ki?', 'Ekta superpower pele ki niba?',
 ];
 let store = {
-  reports: [], bans: {}, strikes: {}, blocks: {},
+  reports: [], feedback: [], bans: {}, strikes: {}, blocks: {},
+  protectedDetails: [], appeals: [], helpReports: [], dangerAlerts: [], warnings: {},
   bannedWords: [...DEFAULT_BANNED], icebreakers: [...DEFAULT_ICEBREAKERS],
   notice: '', autoBanThreshold: 5,
-  stats: { chats: 0, messages: 0, ratings: 0, ratingSum: 0 },
+  sponsor: { enabled: false, title: '', text: '', url: '' },
+  stats: { chats: 0, messages: 0, ratings: 0, ratingSum: 0, blocked: 0, bans: 0, appeals: 0 },
 };
 try {
   if (fs.existsSync(DATA_FILE)) {
@@ -57,18 +60,100 @@ function cleanProfile(p) {
     language: ['both', 'bangla', 'english'].includes(p.language) ? p.language : 'both',
   };
 }
+
+// Country only (never city/IP): CDN geo header first, then the client's
+// timezone/language hint. Render does not send a geo header, so the
+// timezone hint is what usually resolves e.g. Asia/Dhaka -> Bangladesh.
+const TZ_COUNTRY = {
+  'Asia/Dhaka':'BD','Asia/Kolkata':'IN','Asia/Calcutta':'IN','Asia/Karachi':'PK',
+  'Asia/Kathmandu':'NP','Asia/Katmandu':'NP','Asia/Colombo':'LK','Asia/Yangon':'MM',
+  'Asia/Rangoon':'MM','Asia/Bangkok':'TH','Asia/Kuala_Lumpur':'MY','Asia/Singapore':'SG',
+  'Asia/Jakarta':'ID','Asia/Makassar':'ID','Asia/Jayapura':'ID','Asia/Manila':'PH',
+  'Asia/Hong_Kong':'HK','Asia/Shanghai':'CN','Asia/Taipei':'TW','Asia/Tokyo':'JP',
+  'Asia/Seoul':'KR','Asia/Dubai':'AE','Asia/Riyadh':'SA','Asia/Qatar':'QA',
+  'Asia/Kuwait':'KW','Asia/Muscat':'OM','Asia/Bahrain':'BH','Asia/Baghdad':'IQ',
+  'Asia/Tehran':'IR','Asia/Kabul':'AF','Asia/Tashkent':'UZ','Asia/Almaty':'KZ',
+  'Europe/London':'GB','Europe/Dublin':'IE','Europe/Paris':'FR','Europe/Berlin':'DE',
+  'Europe/Madrid':'ES','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/Brussels':'BE',
+  'Europe/Stockholm':'SE','Europe/Oslo':'NO','Europe/Copenhagen':'DK','Europe/Helsinki':'FI',
+  'Europe/Warsaw':'PL','Europe/Prague':'CZ','Europe/Vienna':'AT','Europe/Zurich':'CH',
+  'Europe/Lisbon':'PT','Europe/Athens':'GR','Europe/Istanbul':'TR','Europe/Moscow':'RU',
+  'America/New_York':'US','America/Chicago':'US','America/Denver':'US','America/Phoenix':'US',
+  'America/Los_Angeles':'US','America/Anchorage':'US','Pacific/Honolulu':'US',
+  'America/Toronto':'CA','America/Vancouver':'CA','America/Winnipeg':'CA','America/Halifax':'CA',
+  'America/Mexico_City':'MX','America/Sao_Paulo':'BR','America/Argentina/Buenos_Aires':'AR',
+  'America/Santiago':'CL','America/Bogota':'CO','America/Lima':'PE',
+  'Australia/Sydney':'AU','Australia/Melbourne':'AU','Australia/Brisbane':'AU','Australia/Perth':'AU',
+  'Pacific/Auckland':'NZ','Africa/Cairo':'EG','Africa/Lagos':'NG','Africa/Johannesburg':'ZA',
+  'Africa/Nairobi':'KE','Africa/Accra':'GH','Africa/Casablanca':'MA',
+};
+const LANG_COUNTRY = { bn:'BD', ur:'PK', ne:'NP', si:'LK', my:'MM', th:'TH', ms:'MY',
+  id:'ID', fil:'PH', tl:'PH', ja:'JP', ko:'KR', zh:'CN', hi:'IN', fa:'IR', ps:'AF' };
+function countryFromCode(code) {
+  code = String(code || '').trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(code) || ['XX','T1','A1','A2','EU','AP'].includes(code)) return null;
+  let name = code;
+  try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; } catch (e) {}
+  const flag = String.fromCodePoint(...[...code].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+  return { code, name, flag };
+}
+function countryFromHeaders(headers) {
+  headers = headers || {};
+  for (const h of ['cf-ipcountry','x-vercel-ip-country','cloudfront-viewer-country','x-country-code','x-geo-country']) {
+    const c = countryFromCode(headers[h]);
+    if (c) return c;
+  }
+  return null;
+}
+function countryFromHint(hint) {
+  hint = hint || {};
+  const tz = String(hint.tz || '').slice(0, 60);
+  if (TZ_COUNTRY[tz]) return countryFromCode(TZ_COUNTRY[tz]);
+  const lang = String(hint.lang || '').toLowerCase().slice(0, 20);
+  const parts = lang.split('-');
+  if (parts[0] === 'bn' && parts[1] === 'in') return countryFromCode('IN');
+  if (LANG_COUNTRY[parts[0]]) return countryFromCode(LANG_COUNTRY[parts[0]]);
+  return null;
+}
+
 function bannedWordIn(text) {
   const low = ' ' + text.toLowerCase().replace(/[^a-z\u0980-\u09FF ]/g, ' ') + ' ';
   return store.bannedWords.find(w => w && low.includes(' ' + w.toLowerCase().trim() + ' ')) || null;
 }
+function normDetail(t){return String(t||'').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g,'')}
+function protectedHit(text){const n=normDetail(text);if(n.length<4)return null;
+ return (store.protectedDetails||[]).find(p=>p.norm&&p.norm.length>=4&&n.includes(p.norm))||null}
+const DANGER=['i will kill','kill you','bomb','attack them','burn your house','mere felbo','khun korbo','boma marbo','agun lagiye'];
+function dangerHit(text){const low=text.toLowerCase();return DANGER.some(w=>low.includes(w))}
+function contactKind(text,isFriend){
+ const compact=text.replace(/[\s\-().]/g,'');
+ if(/(\+?8801[3-9]\d{8}|01[3-9]\d{8}|\+\d{10,15})/.test(compact))return 'phone';
+ if(/\b\d[\d ]{8,}\d\b/.test(text)&&text.replace(/\D/g,'').length>=10)return 'phone';
+ if(isFriend)return null; // friends may share socials/links, never phone/protected
+ if(/(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|bd|io|me|link|site)\b)/i.test(text))return 'link';
+ if(/(facebook|instagram|whatsapp|telegram|messenger|snapchat|tiktok|fb\.com|insta\b|@[a-z0-9_.]{3,})/i.test(text))return 'social';
+ return null}
+function banIdFor(id){const b=store.bans[id];if(!b)return null;
+ if(!b.banId){b.banId='BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase();save()}return b.banId}
+function banPayload(id,msg){const b=store.bans[id]||{};return {message:msg||'You have been banned from Strangerly.',
+ banId:banIdFor(id),reason:b.reason||'',at:b.at||null}}
+function makeBan(id,reason,auto){if(store.bans[id])return store.bans[id];
+ store.bans[id]={at:Date.now(),reason,auto:!!auto,banId:'BAN-'+crypto.randomBytes(3).toString('hex').toUpperCase()};
+ store.stats.bans=(store.stats.bans||0)+1;save();return store.bans[id]}
+function quietZone(id){return (store.strikes[id]||0)>=3}
 function isBanned(id) { return !!(id && store.bans[id]); }
 function addStrike(id, why) {
   if (!id) return false;
   store.strikes[id] = (store.strikes[id] || 0) + 1;
   save();
   if (store.autoBanThreshold > 0 && store.strikes[id] >= store.autoBanThreshold && !store.bans[id]) {
-    store.bans[id] = { at: Date.now(), reason: 'Auto-ban: repeated ' + why, auto: true };
-    save();
+    if (!store.warnings[id]) { // warning page before first auto-ban
+      store.warnings[id] = { at: Date.now(), why }; save();
+      const set = socketsByIdentity.get(id);
+      if (set) set.forEach(s2 => s2.emit('warning', { why, strikes: store.strikes[id] }));
+      return false;
+    }
+    makeBan(id, 'Auto-ban: repeated ' + why, true);
     kickIdentity(id, 'You have been banned for repeated rule breaking.');
     return true;
   }
@@ -85,10 +170,17 @@ const recentPairBlocks = new Set();
 
 function onlineCount() { return io.engine.clientsCount; }
 function broadcastOnline() { io.emit('online', onlineCount()); }
-function publicSettings() { return { notice: store.notice, icebreakers: store.icebreakers }; }
-function notifyWatchers(identity, online, profile) {
+function publicSettings() { return { notice: store.notice, icebreakers: store.icebreakers,
+ supportEmail: config.supportEmail || '', reportEmail: config.reportEmail || '', contactEmail: config.contactEmail || '',
+ sponsor: store.sponsor || { enabled:false } }; }
+function transparencyData(){return {chats:store.stats.chats,messages:store.stats.messages,
+ reports:store.reports.length,blocked:store.stats.blocked||0,bans:store.stats.bans||Object.keys(store.bans).length,
+ activeBans:Object.keys(store.bans).length,appeals:(store.appeals||[]).length,
+ dangerAlerts:(store.dangerAlerts||[]).length,protectedCount:(store.protectedDetails||[]).length,
+ avgRating:store.stats.ratings?+(store.stats.ratingSum/store.stats.ratings).toFixed(1):null,online:onlineCount()}}
+function notifyWatchers(identity, online, profile, country) {
   const set = watchers.get(identity);
-  if (set) set.forEach(s => s.emit('friend-presence', { identity, online, profile }));
+  if (set) set.forEach(s => s.emit('friend-presence', { identity, online, profile, country: country || null }));
 }
 function partnerOf(socket) {
   const pid = pairOf.get(socket.id);
@@ -109,7 +201,7 @@ function endPair(socket, reason) {
 }
 function kickIdentity(identity, msg) {
   const set = socketsByIdentity.get(identity);
-  if (set) set.forEach(s => { endPair(s, 'banned'); s.emit('banned', { message: msg }); });
+  if (set) set.forEach(s => { endPair(s, 'banned'); s.emit('banned', banPayload(identity, msg)); });
 }
 function compatible(a, b) {
   if (a.identity === b.identity) return false;
@@ -123,11 +215,12 @@ function compatible(a, b) {
   if (recentPairBlocks.has(key)) return false;
   if ((store.blocks[a.identity] || []).includes(b.identity)) return false;
   if ((store.blocks[b.identity] || []).includes(a.identity)) return false;
+  if (quietZone(a.identity) !== quietZone(b.identity)) return false; // quiet zone: flagged only match flagged
   return true;
 }
 function startPair(sockA, sockB, extra) {
   const pid = crypto.randomUUID();
-  pairs.set(pid, { members: [sockA, sockB], counts: {}, talkAgain: new Set(), friendOffered: false });
+  pairs.set(pid, { members: [sockA, sockB], counts: {}, talkAgain: new Set(), friendOffered: false, friend: !!(extra && extra.friend) });
   pairOf.set(sockA.id, pid); pairOf.set(sockB.id, pid);
   store.stats.chats++; save();
   const shared = (extra && extra.shared) || [];
@@ -135,7 +228,7 @@ function startPair(sockA, sockB, extra) {
   [[sockA, sockB], [sockB, sockA]].forEach(([me, other]) => {
     me.data.lastPartner = other.data.identity;
     me.emit('matched', {
-      partner: { identity: other.data.identity, ...other.data.profile },
+      partner: { identity: other.data.identity, ...other.data.profile, country: other.data.country || null },
       scope: extra && extra.scope, shared, icebreaker: ice,
       friend: !!(extra && extra.friend),
     });
@@ -160,7 +253,14 @@ function tryMatch(entry) {
 function adminData() {
   return {
     reports: store.reports.slice(-200).reverse(),
+    feedback: (store.feedback||[]).slice(-200).reverse(),
     bans: Object.entries(store.bans).map(([identity, b]) => ({ identity, ...b, strikes: store.strikes[identity] || 0 })),
+    protectedDetails: (store.protectedDetails||[]).slice(-200).reverse(),
+    appeals: (store.appeals||[]).slice(-200).reverse(),
+    helpReports: (store.helpReports||[]).slice(-200).reverse(),
+    dangerAlerts: (store.dangerAlerts||[]).slice(-100).reverse(),
+    sponsor: store.sponsor || { enabled:false },
+    transparency: transparencyData(),
     bannedWords: store.bannedWords, icebreakers: store.icebreakers,
     notice: store.notice, autoBanThreshold: store.autoBanThreshold,
     stats: { ...store.stats, online: onlineCount(), waiting: queue.length, activeChats: pairs.size },
@@ -169,6 +269,7 @@ function adminData() {
 
 io.on('connection', (socket) => {
   socket.data.identity = null;
+  socket.data.country = countryFromHeaders(socket.handshake.headers);
   socket.data.profile = cleanProfile({});
   socket.data.msgTimes = [];
   broadcastOnline();
@@ -177,8 +278,9 @@ io.on('connection', (socket) => {
     data = data || {};
     const identity = String(data.identity || '').slice(0, 80);
     if (!identity) return;
-    if (isBanned(identity)) { socket.emit('banned', { message: 'You have been banned from Strangerly.' }); return; }
+    if (isBanned(identity)) { socket.emit('banned', banPayload(identity)); return; }
     socket.data.identity = identity;
+    if (!socket.data.country) socket.data.country = countryFromHint(data.hint);
     socket.data.profile = cleanProfile(data.profile);
     if (!socketsByIdentity.has(identity)) socketsByIdentity.set(identity, new Set());
     socketsByIdentity.get(identity).add(socket);
@@ -189,8 +291,10 @@ io.on('connection', (socket) => {
     const friendsOnline = (data.friends || []).filter(fid => {
       const s = socketsByIdentity.get(fid); return s && s.size > 0;
     });
-    socket.emit('hello-ok', { online: onlineCount(), friendsOnline, ...publicSettings() });
-    notifyWatchers(identity, true, socket.data.profile);
+    socket.data.captchaA = 2 + Math.floor(Math.random()*7); socket.data.captchaB = 2 + Math.floor(Math.random()*7);
+    socket.emit('hello-ok', { online: onlineCount(), friendsOnline, country: socket.data.country || null,
+      captcha: { a: socket.data.captchaA, b: socket.data.captchaB }, ...publicSettings() });
+    notifyWatchers(identity, true, socket.data.profile, socket.data.country);
     broadcastOnline();
   });
 
@@ -198,7 +302,15 @@ io.on('connection', (socket) => {
 
   socket.on('find', (data) => {
     if (!socket.data.identity) return;
-    if (isBanned(socket.data.identity)) { socket.emit('banned', { message: 'You have been banned from Strangerly.' }); return; }
+    if (!socket.data.captchaOk) {
+      const ans = Number(data && data.captcha);
+      if (!socket.data.captchaA || ans !== socket.data.captchaA + socket.data.captchaB) {
+        socket.data.captchaA = 2 + Math.floor(Math.random()*7); socket.data.captchaB = 2 + Math.floor(Math.random()*7);
+        socket.emit('captcha', { a: socket.data.captchaA, b: socket.data.captchaB }); return;
+      }
+      socket.data.captchaOk = true;
+    }
+    if (isBanned(socket.data.identity)) { socket.emit('banned', banPayload(identity)); return; }
     if (data && data.profile) socket.data.profile = cleanProfile(data.profile);
     endPair(socket, 'next');
     queue = queue.filter(q => q.socket.id !== socket.id);
@@ -222,15 +334,31 @@ io.on('connection', (socket) => {
     socket.data.msgTimes = socket.data.msgTimes.filter(t => now - t < config.rateWindowMs);
     if (socket.data.msgTimes.length >= config.rateBurst) { socket.emit('rate-limited'); return; }
     socket.data.msgTimes.push(now);
+    const pair0 = pairs.get(pairOf.get(socket.id));
+    const isFriendChat = !!(pair0 && pair0.friend);
+    const prot = protectedHit(text);
+    const contact = prot ? 'protected' : contactKind(text, isFriendChat);
     const bad = bannedWordIn(text);
-    if (bad) {
-      const autoBanned = addStrike(socket.data.identity, 'banned words');
+    if (bad || contact) {
+      store.stats.blocked = (store.stats.blocked || 0) + 1; save();
+      const autoBanned = addStrike(socket.data.identity, bad ? 'banned words' : 'sharing private details');
       socket.emit('message-blocked', {
-        message: 'That word is not allowed here. Please keep it kind.',
+        kind: bad ? 'banned' : contact,
+        message: bad ? 'That word is not allowed here. Please keep it kind.'
+          : contact === 'phone' ? 'Phone numbers cannot be shared here.'
+          : contact === 'protected' ? 'That detail is protected and cannot be shared.'
+          : 'Links and socials stay private in stranger chats.',
         strikes: store.strikes[socket.data.identity] || 0,
       });
-      if (autoBanned) socket.emit('banned', { message: 'You have been banned for repeated banned words.' });
+      if (autoBanned) socket.emit('banned', banPayload(socket.data.identity, 'You have been banned for repeated rule breaking.'));
       return;
+    }
+    if (dangerHit(text)) {
+      if (!Array.isArray(store.dangerAlerts)) store.dangerAlerts = [];
+      store.dangerAlerts.push({ id: crypto.randomUUID(), at: Date.now(), identity: socket.data.identity,
+        name: socket.data.profile.nickname, text: text.slice(0, 300) });
+      if (store.dangerAlerts.length > 500) store.dangerAlerts = store.dangerAlerts.slice(-500);
+      save(); addStrike(socket.data.identity, 'danger alerts');
     }
     store.stats.messages++; save();
     const msg = {
@@ -265,9 +393,11 @@ io.on('connection', (socket) => {
     socket.data.lastDraftCheck = now;
     const text = String((data && data.text) || '').slice(0, config.maxMessageLength);
     const low = text.toLowerCase();
+    const pair0 = pairs.get(pairOf.get(socket.id));
+    const contact = protectedHit(text) ? 'protected' : contactKind(text, !!(pair0 && pair0.friend));
     ack({
       seq: data && data.seq,
-      bad: !!bannedWordIn(text),
+      bad: !!bannedWordIn(text), contact,
       selfHarm: SELF_HARM.some(w => low.includes(w)),
     });
   });
@@ -291,7 +421,7 @@ io.on('connection', (socket) => {
       if (pair.talkAgain.size >= 2) {
         const [a, b] = pair.members;
         pairs.delete(pid); pairOf.delete(a.id); pairOf.delete(b.id);
-        startPair(a, b, { scope: socket.data.scope || 'bd', shared: [] });
+        startPair(a, b, { scope: socket.data.scope || 'bd', shared: [], friend: !!pair.friend });
       }
       return;
     }
@@ -342,16 +472,28 @@ io.on('connection', (socket) => {
   socket.on('friend-request', () => {
     const partner = partnerOf(socket);
     if (!partner) return;
-    partner.emit('friend-request', { from: socket.data.identity, profile: socket.data.profile });
+    partner.emit('friend-request', { from: socket.data.identity, profile: socket.data.profile, country: socket.data.country || null });
     socket.emit('friend-request-sent');
   });
   socket.on('friend-response', (data) => {
     const partner = partnerOf(socket);
     if (!partner) return;
     if (data && data.accept) {
-      socket.emit('friend-added', { identity: partner.data.identity, ...partner.data.profile });
-      partner.emit('friend-added', { identity: socket.data.identity, ...socket.data.profile });
+      const pr = pairs.get(pairOf.get(socket.id)); if (pr) pr.friend = true;
+      socket.emit('friend-added', { identity: partner.data.identity, ...partner.data.profile, country: partner.data.country || null });
+      partner.emit('friend-added', { identity: socket.data.identity, ...socket.data.profile, country: socket.data.country || null });
     } else partner.emit('friend-declined');
+  });
+  socket.on('friend-remove', (data) => {
+    if (!socket.data.identity || !data || !data.to) return;
+    const to = String(data.to).slice(0, 80);
+    // stop presence watching both ways
+    const w1 = watchers.get(to); if (w1) w1.delete(socket);
+    const theirs = socketsByIdentity.get(to);
+    if (theirs) theirs.forEach(s => {
+      const w2 = watchers.get(socket.data.identity); if (w2) w2.delete(s);
+      s.emit('friend-removed', { identity: socket.data.identity });
+    });
   });
   socket.on('friend-invite', (data) => {
     const toId = String((data && data.to) || '');
@@ -359,7 +501,7 @@ io.on('connection', (socket) => {
     if (!set || !set.size) { socket.emit('invite-offline'); return; }
     const inviteId = crypto.randomUUID();
     pendingInvites.set(inviteId, { from: socket, toIdentity: toId });
-    [...set].forEach(s => s.emit('friend-invite', { inviteId, from: socket.data.identity, profile: socket.data.profile }));
+    [...set].forEach(s => s.emit('friend-invite', { inviteId, from: socket.data.identity, profile: socket.data.profile, country: socket.data.country || null }));
     socket.emit('invite-sent');
     setTimeout(() => pendingInvites.delete(inviteId), 60000);
   });
@@ -371,6 +513,60 @@ io.on('connection', (socket) => {
     endPair(socket, 'next'); endPair(inv.from, 'next');
     queue = queue.filter(q => q.socket.id !== socket.id && q.socket.id !== inv.from.id);
     startPair(inv.from, socket, { friend: true, scope: 'bd', shared: [] });
+  });
+
+  socket.on('protect-submit', (data) => {
+    data = data || {};
+    const detail = String(data.detail || '').trim().slice(0, 80);
+    const norm = normDetail(detail);
+    if (norm.length < 4) { socket.emit('protect-done', { ok:false, message:'That detail is too short to protect.' }); return; }
+    if (!Array.isArray(store.protectedDetails)) store.protectedDetails = [];
+    if (!store.protectedDetails.some(p => p.norm === norm)) {
+      store.protectedDetails.push({ id: crypto.randomUUID(), at: Date.now(), detail, norm,
+        kind: String(data.kind || 'detail').slice(0, 30), identity: socket.data.identity || '',
+        contact: String(data.contact || '').trim().slice(0, 120) });
+      save();
+    }
+    socket.emit('protect-done', { ok:true });
+  });
+  socket.on('appeal-submit', (data) => {
+    data = data || {};
+    const message = String(data.message || '').trim().slice(0, 1500);
+    if (message.length < 3) return;
+    if (!Array.isArray(store.appeals)) store.appeals = [];
+    store.appeals.push({ id: crypto.randomUUID(), at: Date.now(),
+      banId: String(data.banId || '').trim().slice(0, 40), message,
+      contact: String(data.contact || '').trim().slice(0, 120), identity: socket.data.identity || '' });
+    store.stats.appeals = (store.stats.appeals || 0) + 1; save();
+    socket.emit('appeal-done');
+  });
+  socket.on('help-report', (data) => {
+    data = data || {};
+    const message = String(data.message || '').trim().slice(0, 1500);
+    if (message.length < 3) return;
+    if (!Array.isArray(store.helpReports)) store.helpReports = [];
+    store.helpReports.push({ id: crypto.randomUUID(), at: Date.now(),
+      when: String(data.when || '').trim().slice(0, 80), message,
+      contact: String(data.contact || '').trim().slice(0, 120), identity: socket.data.identity || '' });
+    save(); socket.emit('help-report-done');
+  });
+  socket.on('transparency', () => socket.emit('transparency-data', transparencyData()));
+
+  socket.on('feedback', (data) => {
+    data = data || {};
+    const message = String(data.message || '').trim().slice(0, 1500);
+    if (message.length < 3) return;
+    const cats = ['Idea', 'Bug', 'Wrongly blocked', 'Safety', 'Other'];
+    if (!Array.isArray(store.feedback)) store.feedback = [];
+    store.feedback.push({
+      id: crypto.randomUUID(), at: Date.now(),
+      category: cats.includes(data.category) ? data.category : 'Other',
+      message, contact: String(data.contact || '').trim().slice(0, 120),
+      identity: socket.data.identity || '',
+    });
+    if (store.feedback.length > 1000) store.feedback = store.feedback.slice(-1000);
+    save();
+    socket.emit('feedback-done');
   });
 
   socket.on('rating', (data) => {
@@ -388,17 +584,31 @@ io.on('connection', (socket) => {
     if (!socket.data.isAdmin || !data) return;
     const t = data.type;
     if (t === 'ban' && data.identity) {
-      store.bans[data.identity] = { at: Date.now(), reason: String(data.reason || 'Banned by admin'), auto: false };
-      save(); kickIdentity(data.identity, 'You have been banned from Strangerly.');
+      makeBan(data.identity, String(data.reason || 'Banned by admin'), false);
+      kickIdentity(data.identity, 'You have been banned from Strangerly.');
     } else if (t === 'unban' && data.identity) {
       delete store.bans[data.identity]; store.strikes[data.identity] = 0; save();
     } else if (t === 'clear-report' && data.id) {
       store.reports = store.reports.filter(r => r.id !== data.id); save();
+    } else if (t === 'clear-feedback' && data.id) {
+      store.feedback = (store.feedback || []).filter(f => f.id !== data.id); save();
+    } else if (t === 'clear-protected' && data.id) {
+      store.protectedDetails = (store.protectedDetails||[]).filter(p => p.id !== data.id); save();
+    } else if (t === 'clear-appeal' && data.id) {
+      store.appeals = (store.appeals||[]).filter(p => p.id !== data.id); save();
+    } else if (t === 'clear-help-report' && data.id) {
+      store.helpReports = (store.helpReports||[]).filter(p => p.id !== data.id); save();
+    } else if (t === 'clear-danger' && data.id) {
+      store.dangerAlerts = (store.dangerAlerts||[]).filter(p => p.id !== data.id); save();
     } else if (t === 'save-settings') {
       if (Array.isArray(data.bannedWords)) store.bannedWords = data.bannedWords.map(w => String(w).trim().toLowerCase()).filter(Boolean).slice(0, 500);
       if (Array.isArray(data.icebreakers)) store.icebreakers = data.icebreakers.map(w => String(w).trim()).filter(Boolean).slice(0, 100);
       if (typeof data.notice === 'string') store.notice = data.notice.slice(0, 200);
       if (Number.isFinite(Number(data.autoBanThreshold))) store.autoBanThreshold = Math.max(0, Math.min(100, Number(data.autoBanThreshold)));
+      if (data.sponsor && typeof data.sponsor === 'object') store.sponsor = {
+        enabled: !!data.sponsor.enabled, title: String(data.sponsor.title||'').slice(0,80),
+        text: String(data.sponsor.text||'').slice(0,200),
+        url: /^https:\/\//.test(String(data.sponsor.url||'')) ? String(data.sponsor.url).slice(0,300) : '' };
       save(); io.emit('settings', publicSettings());
     }
     socket.emit('admin-data', adminData());
