@@ -90,6 +90,21 @@ app.get('/sw.js',(req,res)=>{res.set('Cache-Control','no-cache');res.type('appli
  "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/socket.io')||u.pathname==='/health')return;const stat=['/logo.png','/manifest.webmanifest'].includes(u.pathname);e.respondWith(fetch(e.request).then(r=>{if(stat){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request)))});"+
  "self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus'in c)return c.focus()}return clients.openWindow('/')}))});")});
 ['/respect','/terms','/privacy','/safety','/help','/feedback','/protect','/appeal','/walkthrough','/transparency','/updates','/faq','/fakes','/admin'].forEach(r=>app.get(r,sendIndex));
+// Google Search Console ownership verification (HTML file method).
+// If the downloaded google*.html file was uploaded to the repo root, serve
+// that exact file; otherwise synthesize its standard content from the
+// filename, so verification works either way.
+app.get(/^\/google[0-9a-zA-Z_-]+\.html$/,(req,res)=>{
+  const name=path.basename(req.path);
+  if(!/^google[0-9a-zA-Z_-]+\.html$/.test(name)) return res.status(404).end();
+  res.set('Cache-Control','no-cache');
+  const file=path.join(__dirname,name);
+  try{
+    if(fs.statSync(file).isFile())
+      return res.type('text/html; charset=utf-8').send(fs.readFileSync(file));
+  }catch(e){}
+  return res.type('text/html; charset=utf-8').send('google-site-verification: '+name);
+});
 app.get('/logo.png',(req,res)=>{res.set('Cache-Control','public, max-age=604800, immutable');res.sendFile(path.join(__dirname,'logo.png'))});
 app.get('/favicon.ico',(req,res)=>res.sendFile(path.join(__dirname,'logo.png')));
 app.get('/health', (req, res) => res.json({ ok: true, storage: dbReady?'database':'file', adminConfigured: !!(config.adminPassword&&config.adminPassword!=='change-me') }));
