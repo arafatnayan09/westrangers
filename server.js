@@ -43,10 +43,13 @@ app.use((req,res,next)=>{
   res.send=(body)=>{
     try{
       const type=String(res.get('Content-Type')||'');
-      if(req.method==='GET' && /gzip/.test(req.headers['accept-encoding']||'') &&
+      // Never re-compress a body that is already encoded (e.g. the
+      // pre-gzipped index) — double gzip shows as garbled binary.
+      if(req.method==='GET' && !res.get('Content-Encoding') && acceptsGzip(req) &&
          (typeof body==='string'||Buffer.isBuffer(body)) && Buffer.byteLength(body)>1024 &&
          /(text|javascript|json|xml|manifest)/.test(type)){
         res.set('Content-Encoding','gzip'); res.set('Vary','Accept-Encoding');
+        res.removeHeader('Content-Length');
         return origSend(zlib.gzipSync(body));
       }
     }catch(e){}
@@ -54,24 +57,35 @@ app.use((req,res,next)=>{
   };
   next();
 });
+function acceptsGzip(req){
+  const ae=String(req.headers['accept-encoding']||'').toLowerCase();
+  return ae.split(',').some(part=>{
+    const [name,...params]=part.trim().split(';').map(s=>s.trim());
+    if(name!=='gzip'&&name!=='*') return false;
+    const q=params.find(p=>p.startsWith('q='));
+    return !q||parseFloat(q.slice(2))>0;
+  });
+}
 let indexCache=null;
 function loadIndex(){const p=path.join(__dirname,'index.html');const st=fs.statSync(p);
   if(!indexCache||indexCache.mtime!==st.mtimeMs){const body=fs.readFileSync(p);
     indexCache={mtime:st.mtimeMs,body,gz:zlib.gzipSync(body),
       etag:'"'+crypto.createHash('sha256').update(body).digest('hex').slice(0,24)+'"'};}
   return indexCache;}
-const sendIndex=(req,res)=>{const c=loadIndex();
-  res.set('Cache-Control','no-cache');res.set('ETag',c.etag);res.type('text/html');
-  if(req.headers['if-none-match']===c.etag) return res.status(304).end();
-  if(/gzip/.test(req.headers['accept-encoding']||'')){res.set('Content-Encoding','gzip');res.set('Vary','Accept-Encoding');return res.send(c.gz);}
-  res.send(c.body)};
+const sendIndex=(req,res)=>{const c=loadIndex();const gz=acceptsGzip(req);
+  const etag=gz?c.etag.replace(/"$/,'-gz"'):c.etag;
+  res.set('Cache-Control','no-cache');res.set('ETag',etag);res.set('Vary','Accept-Encoding');
+  res.type('text/html; charset=utf-8');
+  if(req.headers['if-none-match']===etag) return res.status(304).end();
+  if(gz){res.set('Content-Encoding','gzip');res.set('Content-Length',c.gz.length);return res.end(c.gz);}
+  res.set('Content-Length',c.body.length);return res.end(c.body)};
 app.get('/', sendIndex);
 app.get('/manifest.webmanifest',(req,res)=>{res.set('Cache-Control','public, max-age=86400');
  res.type('application/manifest+json').send(JSON.stringify({name:'WeStrangers',short_name:'WeStrangers',
  description:'Anonymous chat with random strangers online',start_url:'/',scope:'/',display:'standalone',
  background_color:'#0b1220',theme_color:'#0b1220',icons:[{src:'/logo.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}))});
 app.get('/sw.js',(req,res)=>{res.set('Cache-Control','no-cache');res.type('application/javascript').send(
- "const C='westangers-"+loadIndex().etag.replace(/"/g,'')+"';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/logo.png','/manifest.webmanifest'])).then(()=>self.skipWaiting()))});"+
+ "const C='westangers-"+loadIndex().etag.replace(/"/g,'')+"-gzfix1';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['/','/logo.png','/manifest.webmanifest'])).then(()=>self.skipWaiting()))});"+
  "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});"+
  "self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/socket.io')||u.pathname==='/health')return;const stat=['/logo.png','/manifest.webmanifest'].includes(u.pathname);e.respondWith(fetch(e.request).then(r=>{if(stat){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request)))});"+
  "self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus'in c)return c.focus()}return clients.openWindow('/')}))});")});
